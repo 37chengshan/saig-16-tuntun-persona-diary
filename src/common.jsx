@@ -1,78 +1,6 @@
 import { flushSync } from 'react-dom'
-import React, { useEffect, useRef, useState } from 'react'
 import { KubaiIcon } from './KubaiIcon'
 
-// 平滑插值滚动数字（tabular-nums 防抖动，完整响应 prefers-reduced-motion）
-export function AnimatedNumber({
-  value,
-  prefix = '',
-  suffix = '',
-  decimals = 0,
-  duration = 420,
-  format = true,
-  className = '',
-}) {
-  const num = Number(value)
-  const valid = Number.isFinite(num)
-  const [shown, setShown] = useState(() => (valid ? num : 0))
-  const fromRef = useRef(valid ? num : 0)
-
-  useEffect(() => {
-    if (!valid) return
-    const startVal = fromRef.current
-    if (startVal === num) {
-      setShown(num)
-      return
-    }
-    const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    if (reduced || duration <= 0) {
-      fromRef.current = num
-      setShown(num)
-      return
-    }
-    let raf = 0
-    const t0 = performance.now()
-    const tick = (now) => {
-      const p = Math.min(1, (now - t0) / duration)
-      const eased = 1 - Math.pow(1 - p, 3)
-      const cur = startVal + (num - startVal) * eased
-      fromRef.current = cur
-      setShown(cur)
-      if (p < 1) raf = requestAnimationFrame(tick)
-      else {
-        fromRef.current = num
-        setShown(num)
-      }
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [num, valid, duration])
-
-  if (!valid) {
-    return (
-      <span className={'hub-num ' + className}>
-        {prefix}
-        {value ?? '—'}
-        {suffix}
-      </span>
-    )
-  }
-
-  const formatted = format
-    ? new Intl.NumberFormat('zh-CN', {
-        minimumFractionDigits: decimals,
-        maximumFractionDigits: decimals,
-      }).format(shown)
-    : shown.toFixed(decimals)
-
-  return (
-    <span className={'hub-num ' + className}>
-      {prefix}
-      {formatted}
-      {suffix}
-    </span>
-  )
-}
 export function Icon({ m, size = 19 }) {
   return (
     <span className="ic" style={{ '--shop-accent': 'oklch(0.65 0.15 ' + m.oklchHue + ')' }}>
@@ -109,24 +37,16 @@ export function Arrow({ out = false }) {
     </svg>
   )
 }
-export async function post(url, data, signal) {
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(data),
-    signal,
-  })
-  const d = await res.json()
-  if (!res.ok) throw Error(d.message || '操作未完成')
-  return d
-}
+const DOWNLOAD_URL_LIFETIME_MS = 20_000
+
+/** Keep the URL alive until the browser has started reading the file. */
 export function download(name, blob) {
   const url = URL.createObjectURL(blob),
     a = document.createElement('a')
   a.href = url
   a.download = name
   a.click()
-  setTimeout(() => URL.revokeObjectURL(url), 20000)
+  setTimeout(() => URL.revokeObjectURL(url), DOWNLOAD_URL_LIFETIME_MS)
 }
 export const order = ['30', '31', '33', '34', '17', '18', '19', '20', '21', '11', '23']
 export const to = (m) => (m.orderNo ? '/studio?agent=' + m.orderNo : '/tool?id=' + m.id)

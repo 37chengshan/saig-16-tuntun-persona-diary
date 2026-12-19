@@ -4,8 +4,13 @@ function norm(s) {
     .replace(/[\u200b-\u200f\ufeff]/g, '')
 }
 
+/** @param {unknown} s @returns {string} */
 export function scrub(s) {
-  return norm(s)
+  return redact(norm(s))
+}
+
+function redact(normalized) {
+  return normalized
     .replace(
       /(?:订单(?:编?号|(?=\s*[:：\dA-Z]))|单号|取件码|验证码|微信号|手机号|电话(?:号码)?|银行卡(?:号)?|卡号|联系人|姓名|收件人|收货人|收货地址|配送地址|详细地址|住址|身份证(?:号码|号)?|护照(?:号码|号)?|港澳台?通行证|台胞证|通行证(?:号码|号)?|证件(?:号码|号)?)\s*[:：=]?\s*[^，,。；;！!\n]{1,65}/gu,
       '[信息已隐藏]',
@@ -36,6 +41,7 @@ export function scrub(s) {
     )
 }
 
+/** Return a redacted copy of a JSON value, including its object keys. */
 export function clean(x) {
   return typeof x === 'string'
     ? scrub(x)
@@ -47,7 +53,8 @@ export function clean(x) {
 }
 
 export function hasPrivate(s) {
-  return scrub(s) !== norm(s)
+  const raw = norm(s)
+  return redact(raw) !== raw
 }
 
 export function detectPrivate(s) {

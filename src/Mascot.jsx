@@ -56,7 +56,6 @@ export function Mascot({
       v.removeEventListener('canplay', go)
       if (!shown) cur.current = prev // 被打断（含 StrictMode 重放）时回滚，下次重新加载
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clip, loop, off])
 
   const handleEnded = (slot) => () => {

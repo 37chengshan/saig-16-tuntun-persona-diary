@@ -5,13 +5,16 @@ import { serve } from '@hono/node-server'
 import { serveStatic } from '@hono/node-server/serve-static'
 import { Hono } from 'hono'
 const hostname = '127.0.0.1'
+const HEALTH_TIMEOUT_MS = 1_800
+
+/** A failed local health check leaves the tool listed but unavailable. */
 export async function probe({ port, key, expected, path }) {
   const url = new URL(path, 'http://' + hostname + ':' + port)
   url.searchParams.set('from', 'hub')
   let available = false
   try {
     const r = await fetch(url.origin + (key === 'title' ? '/' : '/api/health'), {
-      signal: AbortSignal.timeout(1800),
+      signal: AbortSignal.timeout(HEALTH_TIMEOUT_MS),
       redirect: 'error',
     })
     if (r.ok && key === 'title')
@@ -22,7 +25,9 @@ export async function probe({ port, key, expected, path }) {
         (json.ok === true || json.status === 'ok') &&
         (expected === true ? !!json[key] : json[key] === expected)
     }
-  } catch {}
+  } catch {
+    return { available: false, url: url.href }
+  }
   return { available, url: url.href }
 }
 export async function status() {
