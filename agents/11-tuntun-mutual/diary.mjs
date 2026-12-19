@@ -1,4 +1,4 @@
-import { diary, styles, roster } from './engine.js'
+import { diary, roster } from './engine.js'
 
 const escape = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.codePointAt(0)};`)
 
@@ -32,7 +32,7 @@ const PALETTES = [
   },
 ]
 
-// Original Yangtze finless porpoise schematic vector drawn for the Tuntun mutual-aid diary.
+// Original Yangtze finless porpoise schematic vector drawn solely for SAIG T02 demonstration.
 export function dolphin(x, y, color = '#79b5ce', scale = 1, style = 0) {
   const mouth =
     style === 0
@@ -55,6 +55,8 @@ export function desensitizeLines(order) {
   const [heading, , ...events] = diary(order)
   const safeEvents = events.map((line) => {
     let cleanLine = String(line)
+    if (order.card.place) cleanLine = cleanLine.replaceAll(order.card.place, '约定交接点')
+    if (order.card.due) cleanLine = cleanLine.replaceAll(order.card.due, '约定时间')
     for (const person of roster) {
       cleanLine = cleanLine.replaceAll(person.name, person.id === 0 ? '我' : '同学')
     }
@@ -87,7 +89,7 @@ export function shareImage(order) {
   <rect x="28" y="28" width="844" height="${height - 56}" rx="20" fill="none" stroke="${theme.accent}" stroke-opacity="0.22" stroke-width="1.5"/>
   <path d="M29 148Q264 208 452 134T871 142V48Q871 29 852 29H48Q29 29 29 48Z" fill="${theme.band}" opacity="0.82"/>
   <g fill="${theme.ink}" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
-    <text x="68" y="84" font-size="22" letter-spacing="2.5" fill="${theme.muted}">豚豚青年互助 · ${escape(styles[styleIdx])}日记　|　${escape(theme.badge)}</text>
+    <text x="68" y="84" font-size="22" letter-spacing="2.5" fill="${theme.muted}">豚豚青年互助　|　${escape(theme.badge)}</text>
     <text x="68" y="186" font-size="50" font-weight="600">${escape(order.card.kind)}的一天</text>
     <text x="68" y="246" font-size="28" fill="${theme.muted}">${escape(heading)}</text>
     <rect x="68" y="268" width="176" height="36" rx="18" fill="#ffffff" stroke="${theme.accent}" stroke-opacity="0.45" stroke-width="1.2"/>
@@ -101,8 +103,8 @@ export function shareImage(order) {
       )
       .join('')}
     <path d="M68 ${height - 106}H832" stroke="${theme.accent}" stroke-opacity="0.28" stroke-width="1.2"/>
-    <text x="68" y="${height - 56}" font-size="21" fill="${theme.muted}">互助纪念卡 · AI 生成 · 已自动隐去地点、时刻与昵称</text>
-    <text x="832" y="${height - 56}" font-size="21" text-anchor="end" fill="${theme.muted}">豚豚示意形象仅作互助留念，不作商用</text>
+    <text x="68" y="${height - 56}" font-size="19" fill="${theme.muted}">虚拟互助记录 · AI 生成 · 已脱敏</text>
+    <text x="832" y="${height - 56}" font-size="19" text-anchor="end" fill="${theme.muted}">形象仅限本题展示，不作商用</text>
   </g>
 </svg>`
 }

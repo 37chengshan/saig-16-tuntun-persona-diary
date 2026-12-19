@@ -6,7 +6,7 @@
     "build": "vite build",
     "start": "node server/main.mjs",
     "dev": "npm run build && npm start",
-    "test": "node --test test/*.test.mjs",
+    "test": "node --test test/*.test.mjs server/identity.test.mjs agents/11-tuntun-mutual/standalone/memoryStore.test.mjs",
     "lint": "eslint ."
   },
   "dependencies": {

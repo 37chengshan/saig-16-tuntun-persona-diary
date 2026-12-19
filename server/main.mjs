@@ -4,12 +4,30 @@ import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { streamSSE } from 'hono/streaming'
 import { execFile } from 'node:child_process'
-import { mkdirSync, readFileSync, existsSync, writeFileSync, renameSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { registry, resolve, request, model, modelId, runChat } from './runtime.mjs'
-import { input, classify, confirm, csv, session } from './review.mjs'
 import { violations } from './guard.mjs'
 import { scrub } from '../src/privacy.mjs'
+import { product } from '../src/products.mjs'
+import {
+  signedInFor,
+  extractToken,
+  loginUser,
+  registerUser,
+  getSessionUser,
+  bindUserApp,
+  logoutSession,
+  validateRedirectUrl,
+  createAuthCode,
+  exchangeAuthCode,
+} from './auth.mjs'
+import {
+  subscribeTopic,
+  getLiveState,
+  createLiveOrder,
+  performLiveAction,
+  resetLiveState,
+} from './tuntun-live.mjs'
 const lock = process.env.SAIG_LOCK_AGENT || (registry.size === 1 ? [...registry.keys()][0] : '')
 if (lock && !resolve(lock)) throw Error('未知智能体')
 const only = resolve(lock)?.m.orderNo
@@ -31,11 +49,49 @@ function worker(cmd, args, data) {
   })
 }
 const app = new Hono()
+import { mountEvidence } from './tuntun-evidence.mjs'
+function isTrustedCrossOrigin(origin, allowedSuffix) {
+  if (!origin) return false
+  try {
+    const u = new URL(origin)
+    const h = u.hostname.toLowerCase()
+    if (h === '127.0.0.1' || h === 'localhost') return true
+    const suffix = (allowedSuffix || 'citygenius.top').toLowerCase()
+    return h === suffix || h.endsWith('.' + suffix)
+  } catch {
+    return false
+  }
+}
+
+function applyTrustedCors(c, origin) {
+  if (!origin) return
+  c.header('Access-Control-Allow-Origin', origin)
+  c.header('Access-Control-Allow-Credentials', 'true')
+  c.header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+  c.header('Access-Control-Allow-Headers', 'Content-Type, Authorization')
+  c.header('Vary', 'Origin')
+}
+
 app.use('/api/*', async (c, next) => {
   const origin = c.req.header('Origin'),
-    host = c.req.header('Host')
-  if ((host && !/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(host)) || (origin && origin !== 'http://' + host))
-    return c.json({ message: '当前环境不支持此访问方式' }, 403)
+    host = c.req.header('Host'),
+    allowedSuffix = process.env.SAIG_PUBLIC_DOMAIN || ''
+  const isLocalHost = !host || /^(127\.0\.0\.1|localhost)(:\d+)?$/.test(host)
+  const isAllowedPublic = Boolean(allowedSuffix && host && (host === allowedSuffix || host.endsWith('.' + allowedSuffix)))
+  const path = c.req.path
+  const allowCross =
+    path.startsWith('/api/auth/') ||
+    path.startsWith('/api/tuntun/') ||
+    path === '/api/stream'
+  const originOk =
+    !origin ||
+    origin === 'http://' + host ||
+    origin === 'https://' + host ||
+    (allowCross && isTrustedCrossOrigin(origin, allowedSuffix))
+  if ((!isLocalHost && !isAllowedPublic) || !originOk)
+    return c.json({ message: '只允许授权域名或本机访问' }, 403)
+  if (allowCross && origin) applyTrustedCors(c, origin)
+  if (c.req.method === 'OPTIONS' && allowCross) return c.body(null, 204)
   if (
     c.req.method === 'POST' &&
     !/^(application\/json|image\/(png|jpeg|webp))\b/.test(c.req.header('content-type') || '')
@@ -67,20 +123,133 @@ function health(c) {
 }
 app.get('/api/health', health)
 app.get('/api/hub/health', health)
-if (!only) {
-  const portal = await import('./portal.mjs')
-  app.get('/api/hub/tools', async (c) => c.json(await portal.status()))
-  if (
-    process.env.HUB_TOOLS !== '0' &&
-    process.argv[1] &&
-    import.meta.url === pathToFileURL(process.argv[1]).href
-  )
-    portal.startServices()
+function setAuthCookie(c, token) {
+  const secure = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(c.req.header('Host') || '') ? '' : '; Secure'
+  c.header('Set-Cookie', 'hub_sid=' + token + '; Path=/; HttpOnly; SameSite=Lax; Max-Age=' + (token ? 2592000 : 0) + secure)
 }
+app.post('/api/auth/login', async (c) => {
+  const body = await c.req.json().catch(() => ({}))
+  const res = loginUser(body)
+  if (!res.ok) return c.json({ ok: false, message: res.message }, res.status)
+  setAuthCookie(c, res.token)
+  return c.json({ ok: true, user: res.user, token: res.token })
+})
+app.post('/api/auth/register', async (c) => {
+  const body = await c.req.json().catch(() => ({}))
+  const res = registerUser(body)
+  if (!res.ok) return c.json({ ok: false, message: res.message }, res.status)
+  setAuthCookie(c, res.token)
+  return c.json({ ok: true, user: res.user, token: res.token }, 201)
+})
+app.get('/api/auth/me', (c) => {
+  const user = getSessionUser(extractToken(c))
+  return c.json({ ok: true, authenticated: Boolean(user), user })
+})
+app.post('/api/auth/bind', async (c) => {
+  const body = await c.req.json().catch(() => ({}))
+  const res = bindUserApp(extractToken(c), body)
+  if (!res.ok) return c.json({ ok: false, message: res.message }, res.status)
+  return c.json({ ok: true, user: res.user })
+})
+app.post('/api/auth/logout', (c) => {
+  logoutSession(extractToken(c))
+  setAuthCookie(c, '')
+  return c.json({ ok: true })
+})
+app.post('/api/auth/authorize', async (c) => {
+  const body = await c.req.json().catch(() => ({}))
+  const res = createAuthCode(extractToken(c), {
+    appId: body.app || body.appId || 'hub-platform',
+    redirect: body.redirect || '',
+  })
+  if (!res.ok) return c.json({ ok: false, message: res.message }, res.status)
+  return c.json({ ok: true, code: res.code, redirectUrl: res.redirectUrl, user: res.user })
+})
+async function handleTokenExchange(c) {
+  const origin = c.req.header('Origin')
+  const allowedSuffix = process.env.SAIG_PUBLIC_DOMAIN || ''
+  if (origin && !isTrustedCrossOrigin(origin, allowedSuffix)) return c.json({ message: '不允许的来源' }, 403)
+  if (origin) applyTrustedCors(c, origin)
+  c.header('Cache-Control', 'no-store')
+  const body = await c.req.json().catch(() => ({}))
+  const res = exchangeAuthCode(body.code, body.app || body.appId || '')
+  if (!res.ok) return c.json({ ok: false, message: res.message }, res.status)
+  if (origin && new URL(origin).host === c.req.header('Host')) setAuthCookie(c, res.token)
+  return c.json({ ok: true, token: res.token, user: res.user, app: res.app })
+}
+app.options('/auth/token', (c) => {
+  const origin = c.req.header('Origin')
+  if (origin && isTrustedCrossOrigin(origin, process.env.SAIG_PUBLIC_DOMAIN || '')) applyTrustedCors(c, origin)
+  return c.body(null, 204)
+})
+app.post('/auth/token', handleTokenExchange)
+app.post('/api/auth/token', handleTokenExchange)
+
+// 统一实时 SSE 推送通道与 #11 豚豚互助共享实时状态 API（Web 双端 & 原生 Android App 共用）
+app.get('/api/stream', (c) => {
+  const topic = c.req.query('topic') || 'tuntun'
+  if (!['tuntun', 'tuntun:11', '11', 'all'].includes(topic)) return c.json({ message: '未知订阅主题' }, 400)
+  c.header('Cache-Control', 'no-cache, no-store')
+  c.header('X-Accel-Buffering', 'no')
+  return streamSSE(c, async (s) => {
+    let closed = false
+    const send = async (event, data) => {
+      if (closed || s.aborted) return
+      try {
+        await s.writeSSE({ event, data: JSON.stringify(data) })
+      } catch {
+        closed = true
+      }
+    }
+    const unsub = subscribeTopic(topic, (event, payload) => {
+      void send(event, payload)
+    })
+    s.onAbort(() => {
+      closed = true
+      unsub()
+    })
+    await send('snapshot', getLiveState())
+    while (!closed && !s.aborted) {
+      await s.sleep(20000)
+      if (!s.aborted) getLiveState()
+      if (closed || s.aborted) break
+      await send('ping', { ts: Date.now(), topic })
+    }
+    unsub()
+  })
+})
+mountEvidence(app)
+app.get('/api/tuntun/state', (c) => c.json(getLiveState()))
+app.post('/api/tuntun/orders', async (c) => {
+  const body = await c.req.json().catch(() => ({}))
+  const user = signedInFor(c, '11')
+  const res = createLiveOrder(body, user)
+  if (!res.ok) return c.json({ ok: false, message: res.message }, res.status)
+  return c.json(res, res.status)
+})
+app.post('/api/tuntun/orders/:id/action', async (c) => {
+  const body = await c.req.json().catch(() => ({}))
+  const user = signedInFor(c, '11')
+  if (body.action === 'evidence') return c.json({message:'请先上传凭证'},400)
+  const res = performLiveAction(c.req.param('id'), body, user)
+  if (!res.ok) return c.json({ ok: false, message: res.message }, res.status)
+  return c.json(res, res.status)
+})
+app.post('/api/tuntun/reset', (c) => {
+  const user = signedInFor(c, '11')
+  if (!user || user.rosterId !== 0) return c.json({ message: '无权重置订单' }, 403)
+  return c.json(resetLiveState(user))
+})
 async function chat(c) {
   const a = resolve(c.req.param('id') || '19')
-  if (!a || !allowed(a.m.orderNo)) return c.json({ message: '此应用暂未开放' }, 404)
-  const parsed = request.safeParse(await c.req.json())
+  if (!a || !allowed(a.m.orderNo)) return c.json({ message: '未开放此应用' }, 404)
+  let rawBody
+  try {
+    rawBody = await c.req.json()
+  } catch {
+    return c.json({ message: '输入无法处理，请检查格式后重试。' }, 400)
+  }
+  const parsed = request.safeParse(rawBody)
   if (!parsed.success) return c.json({ message: '请检查消息长度和附件内容。' }, 400)
   let llm
   try {
@@ -90,18 +259,24 @@ async function chat(c) {
   }
   return streamSSE(c, async (s) => {
     const ctrl = new AbortController(),
-      deadline = AbortSignal.timeout(45000)
+      deadline = AbortSignal.timeout(75000)
     s.onAbort(() => ctrl.abort())
-    const send = (event, data) => s.writeSSE({ event, data: JSON.stringify(data) })
+    const send = async (event, data) => {
+      if (ctrl.signal.aborted || s.aborted) return
+      await s.writeSSE({ event, data: JSON.stringify(data) })
+    }
     try {
       await runChat(a, parsed.data, send, llm, AbortSignal.any([ctrl.signal, deadline]))
     } catch (e) {
-      if (ctrl.signal.aborted) return
+      if (ctrl.signal.aborted || s.aborted) return
+      const isRateLimit = e?.statusCode === 429
       const code = deadline.aborted
         ? 'upstream_timeout'
-        : e.code === 'compliance_blocked'
+        : e?.code === 'compliance_blocked'
           ? e.code
-          : 'upstream_http_error'
+          : isRateLimit
+            ? 'upstream_rate_limited'
+            : 'upstream_http_error'
       await send('orb_state', { phase: 'error', look: 'working', label: '未完成' })
       await send('error', {
         code,
@@ -109,10 +284,14 @@ async function chat(c) {
           code === 'compliance_blocked'
             ? '内容未通过检查，请手动调整。'
             : deadline.aborted
-              ? '等待超过 45 秒，请重试。'
-              : 'AI 暂时无法生成，请重试。',
+              ? '等待超过 75 秒，请重试。'
+              : isRateLimit
+                ? '当前模型请求较繁忙（429），请稍后重试。'
+                : '模型暂时无法生成，请重试。',
         retryable: true,
       })
+    } finally {
+      ctrl.abort()
     }
   })
 }
@@ -132,102 +311,46 @@ app.post('/api/hub/ocr', async (c) => {
     if (!text) throw Error()
     return c.json({ text })
   } catch {
-    return c.json({ message: '图片识别失败，请粘贴文字重试。' }, 422)
+    return c.json({ message: '本机识别失败，请检查中文识别包或粘贴文字。' }, 422)
   } finally {
     scanning = false
   }
 })
-app.post('/api/hub/check', async (c) => c.json({ hits: violations((await c.req.json()).text) }))
-if (allowed('31'))
-  app.post('/api/hub/diagnosis', async (c) =>
-    c.json(
-      JSON.parse(
-        await worker(
-          existsSync('/opt/homebrew/bin/python3.12') ? '/opt/homebrew/bin/python3.12' : 'python3',
-          ['-B', 'agents/31-enterprise-ai-diag/run.py'],
-          JSON.stringify(await c.req.json()),
-        ),
-      ),
-    ),
-  )
-if (allowed('19')) {
-  app.post('/api/reviews/analyze', chat)
-  app.post('/api/reviews/batch-classify', async (c) => {
-    const data = input.parse(await c.req.json())
-    return c.json({ reviews: await classify(data) })
-  })
-  function ledger(k) {
-    const path = '.local/ledger/' + session.parse(k) + '.json'
-    return { path, rows: existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : [] }
-  }
-  app.post('/api/reviews/confirm', async (c) => {
-    const d = confirm.safeParse(await c.req.json())
-    if (!d.success) return c.json({ message: '请核对回复、隐私或差评二次确认。' }, 422)
-    const { path, rows } = ledger(d.data.sessionKey)
-    const entry = { review: d.data.review, reply: d.data.reply, at: new Date().toISOString() }
-    const old = rows.find((r) => r.review.id === entry.review.id)
-    if (old)
-      return old.reply === entry.reply && old.review.text === entry.review.text
-        ? c.json(old)
-        : c.json({ message: '已定稿，不能覆盖。' }, 409)
-    mkdirSync('.local/ledger', { recursive: true, mode: 0o700 })
-    writeFileSync(path + '.tmp', JSON.stringify([...rows, entry]), { mode: 0o600 })
-    renameSync(path + '.tmp', path)
-    return c.json(entry)
-  })
-  app.get('/api/reviews/export.csv', (c) => {
-    const { rows } = ledger(c.req.header('X-Session-Key'))
-    return c.body(csv(rows), 200, {
-      'Content-Type': 'text/csv; charset=utf-8',
-      'Content-Disposition': 'attachment; filename="reviews.csv"',
-    })
-  })
-}
-app.all('/api/taoxianju/*', async (c) => {
-  const rest = c.req.path.replace(/^\/api\/taoxianju/, '') || '/'
-  const upstreamPath = rest === '/health' ? '/api/health' : rest.startsWith('/api/') ? rest : '/api' + (rest.startsWith('/') ? rest : '/' + rest)
-  const qs = new URL(c.req.url).search
-  const target = 'http://127.0.0.1:' + (process.env.TAOXIANJU_PORT || '4191') + upstreamPath + qs
-  const isSse =
-    upstreamPath === '/api/kitchen/stream' ||
-    rest.endsWith('/kitchen/stream') ||
-    (c.req.header('accept') || '').includes('text/event-stream')
-  try {
-    const headers = {}
-    for (const h of ['content-type', 'x-owner-token', 'authorization', 'accept', 'last-event-id']) {
-      const v = c.req.header(h)
-      if (v) headers[h] = v
-    }
-    const method = c.req.method
-    const body = method === 'GET' || method === 'HEAD' ? undefined : await c.req.arrayBuffer()
-    const r = await fetch(target, {
-      method,
-      headers,
-      body,
-      signal: isSse ? c.req.raw.signal : AbortSignal.timeout(15000),
-    })
-    const ct = r.headers.get('content-type') || (isSse ? 'text/event-stream; charset=utf-8' : 'application/json')
-    const outHeaders = isSse
-      ? {
-          'content-type': ct,
-          'cache-control': 'no-cache, no-store',
-          connection: 'keep-alive',
-          'x-accel-buffering': 'no',
-        }
-      : { 'content-type': ct, 'cache-control': 'no-store' }
-    return new Response(r.body, { status: r.status, headers: outHeaders })
-  } catch {
-    if (isSse && c.req.raw.signal?.aborted) return new Response(null, { status: 499 })
-    return c.json({ ok: false, offline: true, message: '陶仙居门店服务暂未连接，已切换离线模式' }, 503)
-  }
+app.post('/api/hub/check', async (c) => {
+  const body = await c.req.json()
+  if (!body || typeof body !== 'object' || Array.isArray(body) || typeof body.text !== 'string' || body.text.length > 20000)
+    return c.json({ message: '输入无法处理，请检查格式后重试。' }, 400)
+  const orderNo = typeof body.orderNo === 'string' ? body.orderNo : ''
+  return c.json({ hits: violations(body.text, orderNo) })
 })
-app.all('/api/*', (c) => c.json({ message: '请求的功能不存在' }, 404))
-app.get('/', serveStatic({ path: './dist/welcome.html' }))
+app.all('/api/*', (c) => c.json({ message: '没有此接口' }, 404))
+app.get('/', c => c.redirect('/studio?agent=11&order=16'))
 app.use('*', serveStatic({ root: './dist' }))
 app.get('/studio', serveStatic({ path: './dist/index.html' }))
-app.get('/tool', serveStatic({ path: './dist/index.html' }))
+app.get('/deliverable', serveStatic({ path: './dist/index.html' }))
+function loginPage(c, next) {
+  const { app, redirect } = c.req.query()
+  if ((app && !product(app)) || (redirect && !validateRedirectUrl(redirect))) {
+    return c.json({ message: '应用或回调地址无效' }, 400)
+  }
+  return next()
+}
+app.get('/login', loginPage, serveStatic({ path: './dist/index.html' }))
+app.get('/auth/login', loginPage, serveStatic({ path: './dist/index.html' }))
+app.get('/auth/authorize', loginPage, (c, next) => {
+  const redirect = c.req.query('redirect') || ''
+  c.header('Cache-Control', 'no-store')
+  if (c.req.query('direct') === '1' && redirect) {
+    const token = extractToken(c)
+    if (token) {
+      const issued = createAuthCode(token, { appId: c.req.query('app') || 'hub-platform', redirect })
+      if (issued.ok) return c.redirect(issued.redirectUrl, 302)
+    }
+  }
+  return next()
+}, serveStatic({ path: './dist/index.html' }))
 export default app
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
   serve({ fetch: app.fetch, hostname: '127.0.0.1', port: Number(process.env.PORT || 4180) }, (i) =>
-    console.log('总站已启动', i.port),
+    console.log('豚豚已启动', i.port),
   )

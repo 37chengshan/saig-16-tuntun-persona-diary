@@ -1,0 +1,333 @@
+/* 数命统一登录页（方案 A：50/50 极简画幅分屏 · 明暗双主题 · 零解释文案） */
+.hub-login-shell {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: #ffffff;
+  color: #18181b;
+}
+.hub-login-media {
+  position: relative;
+  overflow: hidden;
+  background: #1c1917;
+}
+.hub-login-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+.hub-login-pane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+  background: #ffffff;
+}
+.hub-login-top {
+  position: absolute;
+  top: 22px;
+  right: 26px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hub-login-ghost {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid #e4e4e7;
+  background: #ffffff;
+  color: #52525b;
+  font-size: 12.5px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+.hub-login-ghost:hover {
+  background: #f4f4f5;
+  color: #18181b;
+}
+.hub-login-icon-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid #e4e4e7;
+  background: #ffffff;
+  color: #52525b;
+  display: grid;
+  place-items: center;
+}
+.hub-login-icon-btn:hover {
+  background: #f4f4f5;
+  color: #18181b;
+}
+.hub-login-box {
+  width: 100%;
+  max-width: 344px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.hub-login-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.hub-login-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  border: 1px solid var(--login-accent-border, #fed7aa);
+  background: var(--login-accent-soft, #fff7ed);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.hub-login-brand h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: 0;
+  color: #18181b;
+}
+.hub-login-box:has(.hub-login-continue) h1 { font-size: 13.5px; }
+@media (max-height: 640px) and (min-width: 861px) {
+  .hub-login-box { margin-top: 48px; }
+}
+.hub-login-err {
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 12.5px;
+}
+.hub-login-sso {
+  width: 100%;
+  height: 32px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--login-accent) 56%, white);
+  background: var(--login-accent-soft);
+  color: color-mix(in srgb, var(--login-accent-hover) 85%, black);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hub-login-sso:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--login-accent) 10%, white);
+    border-color: var(--login-accent-hover);
+  }
+}
+.hub-login-sso svg {
+  color: currentColor;
+}
+.hub-login-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #666670;
+  font-size: 12px;
+}
+.hub-login-divider::before,
+.hub-login-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #e4e4e7;
+}
+.hub-login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.hub-login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.hub-login-field span {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #3f3f46;
+}
+.hub-login-field input {
+  width: 100%;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 1px solid #d4d4d8;
+  background: #ffffff;
+  color: #18181b;
+  font-size: 13px;
+}
+.hub-login-field input:focus {
+  outline: 2px solid color-mix(in srgb, var(--login-accent) 25%, transparent);
+  border-color: var(--login-accent, #ea580c);
+}
+.hub-login-outline {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 9px;
+  border: 1px solid #d4d4d8;
+  background: #ffffff;
+  color: #18181b;
+  font-size: 13.5px;
+  font-weight: 600;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease;
+}
+.hub-login-outline:hover:not(:disabled) {
+  background: #f4f4f5;
+  border-color: #a1a1aa;
+}
+.hub-login-outline.is-full {
+  width: 100%;
+  margin-top: 2px;
+}
+.hub-login-continue {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.hub-login-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  color: #71717a;
+}
+.hub-login-text-btn {
+  height: auto;
+  padding: 2px 4px;
+  background: transparent;
+  border: none;
+  color: #18181b;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.hub-login-demo-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.hub-login-demo-chip {
+  height: auto;
+  padding: 8px 9px;
+  border-radius: 9px;
+  border: 1px solid #e4e4e7;
+  background: #fafafa;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  text-align: left;
+}
+.hub-login-demo-chip b {
+  font-size: 12.5px;
+  color: #18181b;
+}
+.hub-login-demo-chip small {
+  font-size: 11px;
+  color: #71717a;
+}
+
+/* 深曜石暗色主题 */
+:root[data-theme='dark'] .hub-login-shell,
+:root[data-theme='dark'] .hub-login-pane {
+  background: #0b1017;
+  color: #eff2f7;
+}
+:root[data-theme='dark'] .hub-login-brand h1,
+:root[data-theme='dark'] .hub-login-text-btn,
+:root[data-theme='dark'] .hub-login-demo-chip b {
+  color: #eff2f7;
+}
+:root[data-theme='dark'] .hub-login-logo,
+:root[data-theme='dark'] .hub-login-ghost,
+:root[data-theme='dark'] .hub-login-icon-btn,
+:root[data-theme='dark'] .hub-login-demo-chip {
+  background: #171e27;
+  border-color: #2c343e;
+  color: #cbd5e1;
+}
+:root[data-theme='dark'] .hub-login-ghost:hover,
+:root[data-theme='dark'] .hub-login-icon-btn:hover {
+  background: #232c3a;
+  color: #eff2f7;
+}
+:root[data-theme='dark'] .hub-login-sso {
+  background: color-mix(in srgb, var(--login-accent) 12%, #0b1017);
+  border-color: color-mix(in srgb, var(--login-accent) 55%, #334155);
+  color: var(--login-accent-border);
+}
+@media (hover: hover) and (pointer: fine) {
+  :root[data-theme='dark'] .hub-login-sso:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--login-accent) 20%, #0b1017);
+  }
+}
+:root[data-theme='dark'] .hub-login-divider {
+  color: #9ca3af;
+}
+:root[data-theme='dark'] .hub-login-divider::before,
+:root[data-theme='dark'] .hub-login-divider::after {
+  background: #2c343e;
+}
+:root[data-theme='dark'] .hub-login-field span,
+:root[data-theme='dark'] .hub-login-foot,
+:root[data-theme='dark'] .hub-login-demo-chip small {
+  color: #a9b2be;
+}
+:root[data-theme='dark'] .hub-login-field input {
+  background: #121822;
+  border-color: #2c343e;
+  color: #eff2f7;
+}
+:root[data-theme='dark'] .hub-login-field input:focus {
+  border-color: #64748b;
+}
+:root[data-theme='dark'] .hub-login-outline {
+  background: #171e27;
+  border-color: #2c343e;
+  color: #eff2f7;
+}
+:root[data-theme='dark'] .hub-login-outline:hover:not(:disabled) {
+  background: #232c3a;
+  border-color: #475569;
+}
+:root[data-theme='dark'] .hub-login-err {
+  background: rgba(220, 38, 38, 0.16);
+  border-color: rgba(248, 113, 113, 0.35);
+  color: #fca5a5;
+}
+
+@media (max-width: 860px) {
+  .hub-login-shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: min(25dvh, 220px) 1fr;
+  }
+  .hub-login-pane {
+    padding: 24px;
+    justify-content: flex-start;
+  }
+  .hub-login-box { margin-top: 56px; }
+  .hub-login-field input { font-size: 16px; }
+  .hub-login-shell :is(input, button, a) {
+    min-height: 44px;
+  }
+}

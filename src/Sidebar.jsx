@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Icon, Mark, goto, to } from './common'
-import { IChat, IChevron, ILayers, IPlus, ISearch, ISidebar, ITrash } from './icons'
+import { MASCOT_NAMES, mascotSrc } from './Welcome'
+import { IChat, IChevron, ILayers, IPlus, ISearch, ISidebar, ITrash, IUser } from './icons'
 import './sidebar.css'
 
 const BASE = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '')
@@ -17,11 +18,11 @@ function contextUsed(session) {
 }
 const PARTS = [
   ['messages', '对话', '#3b82f6'],
-  ['tools', '功能', '#f97316'],
+  ['tools', '工具', '#f97316'],
   ['skills', '技能', '#14b8a6'],
-  ['knowledge', '参考资料', '#eab308'],
-  ['canvas', '当前内容', '#8b5cf6'],
-  ['prompt', '对话说明', '#71717a'],
+  ['knowledge', '知识资料', '#eab308'],
+  ['canvas', '画布内容', '#8b5cf6'],
+  ['prompt', '系统提示', '#71717a'],
 ]
 const pct = (n) => {
   const v = (n / WINDOW) * 100
@@ -47,8 +48,8 @@ function ContextMeter({ session, onNewChat }) {
   return (
     <div className="sb-ctx-wrap" ref={box}>
       {open && (
-        <div className="ctx-pop" role="dialog" aria-label="对话容量">
-          <b className="ctx-title">对话容量</b>
+        <div className="ctx-pop" role="dialog" aria-label="上下文用量">
+          <b className="ctx-title">上下文</b>
           <div className="ctx-sum">
             <span>{pct(n)} 已用</span>
             <span>
@@ -101,8 +102,8 @@ function ContextMeter({ session, onNewChat }) {
           </div>
         </div>
       )}
-      <button type="button" className="sb-ctx" aria-expanded={open} onClick={() => setOpen(!open)} title={'对话容量已用 ' + n.toLocaleString() + ' / 1,000,000'}>
-        <span>对话容量</span>
+      <button type="button" className="sb-ctx" aria-expanded={open} onClick={() => setOpen(!open)} title={'上下文已用 ' + n.toLocaleString() + ' / 1,000,000'}>
+        <span>上下文</span>
         <span className="sb-ctx-bar">
           <i style={{ width: (n ? Math.max((n / WINDOW) * 100, 2) : 0) + '%' }} />
         </span>
@@ -133,6 +134,8 @@ export function Sidebar({
   onSearch,
   busy,
   panelCount,
+  authUser,
+  onOpenAuth,
 }) {
   const locked = !!data.lock
   // 智能体列表：只亮出当前这个，其他的收起来，需要时展开（记住上次选择）
@@ -147,7 +150,7 @@ export function Sidebar({
   }
   return (
     <>
-      <aside className="sb" data-collapsed={collapsed ? 'true' : 'false'} aria-label="应用侧栏">
+      <aside className="sb" data-collapsed={collapsed ? 'true' : 'false'} aria-label="智能体侧栏">
         <div className="sb-head">
           {locked ? (
             <div className="sb-brand" aria-label={m.name}>
@@ -192,8 +195,8 @@ export function Sidebar({
                 onNewChat()
                 onCloseDrawer()
               }}
-              title="新对话"
-              aria-label="新对话"
+              title="开启新对话"
+              aria-label="开启新对话"
             >
               <span className="sb-ic">
                 <IPlus size={16} />
@@ -236,9 +239,9 @@ export function Sidebar({
           </div>
 
           {!locked && data.agents?.length > 1 && (
-            <div className="sb-group" role="group" aria-label="应用">
+            <div className="sb-group" role="group" aria-label="智能体">
               <div className="sb-heading">
-                应用
+                智能体
                 {!collapsed && (
                   <button type="button" className="sb-more" aria-expanded={more} onClick={flip}>
                     {more ? '收起' : '其他 ' + (data.agents.length - 1)}
@@ -246,40 +249,42 @@ export function Sidebar({
                   </button>
                 )}
               </div>
-              {[data.agents.find((a) => a.id === m.id)].filter(Boolean).map((a) => (
-                <a
-                  key={a.id}
-                  href={to(a)}
-                  className="sb-row is-active"
-                  aria-current="page"
-                  title={a.name + ' · ' + a.panel}
-                  onClick={(e) => {
-                    if (e.metaKey || e.ctrlKey || e.shiftKey) return
-                    e.preventDefault()
-                    onCloseDrawer()
-                  }}
-                >
-                  <span className="sb-ic">
-                    <Icon m={a} size={16} />
-                  </span>
-                  <span className="sb-label">{a.name}</span>
-                </a>
-              ))}
-              <div className={'sb-fold' + (more ? ' open' : '')} aria-hidden={!more || undefined}>
-                <div>
-                  {data.agents
-                    .filter((a) => a.id !== m.id)
-                    .map((a) => (
+              {!more ? (
+                [data.agents.find((a) => a.id === m.id)].filter(Boolean).map((a) => (
+                  <a
+                    key={a.id}
+                    href={to(a)}
+                    className="sb-row is-active"
+                    aria-current="page"
+                    title={a.name + ' · ' + a.panel}
+                    onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey || e.shiftKey) return
+                      e.preventDefault()
+                      onCloseDrawer()
+                    }}
+                  >
+                    <span className="sb-ic">
+                      <Icon m={a} size={16} />
+                    </span>
+                    <span className="sb-label">{a.name}</span>
+                  </a>
+                ))
+              ) : (
+                <div className="sb-agent-list">
+                  {data.agents.map((a) => {
+                    const isCur = a.id === m.id
+                    return (
                       <a
                         key={a.id}
                         href={to(a)}
-                        tabIndex={more ? undefined : -1}
-                        className="sb-row"
+                        className={'sb-row' + (isCur ? ' is-active' : '')}
+                        aria-current={isCur ? 'page' : undefined}
                         title={a.name + ' · ' + a.panel}
                         onClick={(e) => {
                           if (e.metaKey || e.ctrlKey || e.shiftKey) return
                           e.preventDefault()
-                          nav(to(a))
+                          if (isCur) onCloseDrawer()
+                          else nav(to(a))
                         }}
                       >
                         <span className="sb-ic">
@@ -287,9 +292,10 @@ export function Sidebar({
                         </span>
                         <span className="sb-label">{a.name}</span>
                       </a>
-                    ))}
+                    )
+                  })}
                 </div>
-              </div>
+              )}
             </div>
           )}
 
@@ -297,7 +303,9 @@ export function Sidebar({
             <div className="sb-heading">最近对话</div>
             {sessions.map((r) => {
               const active = r.key === currentKey
-              const label = r.messages[0]?.content || r.title || r.draft || '新对话'
+              const rawLabel = String(r.messages[0]?.content || r.title || r.draft || '').trim()
+              const label = rawLabel || '空白会话'
+              const itemAria = active ? label + '（当前会话）' : '切换会话：' + label
               return (
                 <div className="sb-hist-wrap" key={r.key}>
                   <button
@@ -307,7 +315,7 @@ export function Sidebar({
                       onCloseDrawer()
                     }}
                     title={label}
-                    aria-label={label}
+                    aria-label={itemAria}
                   >
                     <span className="sb-ic">
                       <IChat size={16} />
@@ -316,8 +324,8 @@ export function Sidebar({
                   </button>
                   <button
                     className="sb-del"
-                    title="删除对话"
-                    aria-label="删除对话"
+                    title={'删除会话：' + label}
+                    aria-label={'删除会话：' + label}
                     onClick={() => onDeleteSession(r)}
                   >
                     <ITrash size={13} />
@@ -331,36 +339,53 @@ export function Sidebar({
         <div className="sb-foot">
           <ContextMeter session={sessions.find((r) => r.key === currentKey)} onNewChat={onNewChat} />
           <button
+            type="button"
+            className={'sb-row has-trail sb-account-btn' + (authUser ? ' is-authed' : '')}
+            onClick={() => {
+              onCloseDrawer()
+              onOpenAuth?.()
+            }}
+            title={
+              authUser
+                ? `${authUser.displayName} · 已绑定数命平台 (${authUser.boundApps?.length || 0} 个应用)`
+                : '登录并绑定数命平台账号'
+            }
+            aria-label={authUser ? `${authUser.displayName} 账号与平台绑定` : '登录 · 绑定数命平台'}
+          >
+            <span className="sb-ic">
+              {authUser ? (
+                <span className="sb-user-badge">
+                  {authUser.displayName.slice(0, 1)}
+                  <i />
+                </span>
+              ) : (
+                <IUser size={16} />
+              )}
+            </span>
+            <span className="sb-label">
+              {authUser
+                ? `${authUser.displayName} · ${authUser.platformBound ? '已绑定数命' : '待绑定'}`
+                : '登录 · 绑定数命平台'}
+            </span>
+            {authUser && (
+              <span className="sb-trail sb-bind-count">{authUser.boundApps?.length || 0} 应用</span>
+            )}
+          </button>
+          <button
             className="sb-row"
             onClick={() => {
               onTogglePanel()
               onCloseDrawer()
             }}
-            title={
-              m.stagePresence === 'orb-only'
-                ? m.name + (busy ? '正在处理' : '就绪 · 点击打开' + m.panel)
-                : busy
-                  ? '晴晴正在处理中'
-                  : '晴晴在线 · 点击打开' + m.panel
-            }
-            aria-label={
-              m.stagePresence === 'orb-only'
-                ? m.name + ' · ' + (busy ? '处理中' : '就绪')
-                : '晴晴 · ' + (busy ? '处理中' : '在线')
-            }
+            title={(MASCOT_NAMES[m.orderNo] || m.name) + (busy ? '处理中' : '在线 · 点击切换' + m.panel)}
+            aria-label={(MASCOT_NAMES[m.orderNo] || m.name) + ' · ' + (busy ? '处理中' : '在线')}
           >
-            {m.stagePresence === 'orb-only' ? (
-              <span className="sb-ic">
-                <Icon m={m} size={16} />
-              </span>
-            ) : (
-              <span className={'sb-avatar ' + (busy ? 'busy' : '')}>
-                <img src={`${BASE}/mascot/idle.webp`} alt="" />
-                <i />
-              </span>
-            )}
+            <span className={'sb-avatar ' + (busy ? 'busy' : '')}>
+              <img src={mascotSrc(m)} alt="" />
+              <i />
+            </span>
             <span className="sb-label">
-              {m.stagePresence === 'orb-only' ? m.name + ' · ' + (busy ? '处理中' : '就绪') : '晴晴 · ' + (busy ? '处理中' : '在线')}
+              {(MASCOT_NAMES[m.orderNo] || m.name) + ' · ' + (busy ? '处理中' : '在线')}
             </span>
           </button>
         </div>

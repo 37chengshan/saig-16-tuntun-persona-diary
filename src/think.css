@@ -1,40 +1,45 @@
-/* 思考行（移植自晴晴 jcx.css 的 .think）：一颗点阵球 + 一行字，过程在下面长出来 */
+/* 思考与工具调用折叠块：紧凑单行胶囊 + 清晰矢量状态图标 + 二级原始参数折叠 + 深曜石双态 */
 .think {
   --ink-2: #52525b;
-  --ink-3: #a1a1aa;
+  --ink-3: #8c8c96;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
-  margin: 0 0 6px -6px;
+  gap: 6px;
+  margin: 0 0 8px 0;
 }
 .think-head {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   max-width: 100%;
   height: 28px;
-  padding: 0 10px 0 6px;
+  padding: 0 11px 0 8px;
   border-radius: 999px;
+  border: 1px solid #e4e4e7;
+  background: #f8f8fa;
   font-size: 12px;
+  font-weight: 500;
   color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
   transition:
-    background 0.15s,
-    color 0.15s;
+    background 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
 }
 .think-head:active:not(:disabled) {
   transform: none;
 }
 .think.done .think-head:hover,
 .think.error .think-head:hover {
-  background: rgba(24, 24, 27, 0.05);
+  background: #f1f2f5;
+  border-color: #d4d4d8;
   color: #18181b;
 }
 .think.live .think-head {
   cursor: default;
-}
-.think.live .think-head:hover {
-  background: none;
+  border-color: rgba(245, 158, 11, 0.35);
+  background: rgba(245, 158, 11, 0.06);
 }
 .think-label {
   overflow: hidden;
@@ -43,20 +48,14 @@
   animation: think-in 0.2s ease both;
 }
 .think.live .think-label {
-  background: linear-gradient(90deg, #3f3f46 30%, rgba(63, 63, 70, 0.3) 50%, #3f3f46 70%) 0 0 / 240% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation:
-    think-in 0.2s ease both,
-    think-shine 1.6s linear infinite;
+  color: #18181b;
 }
 .think.error .think-label {
   color: #b42318;
 }
 .think-time {
   flex: none;
-  min-width: 34px;
+  min-width: 32px;
   font-size: 11px;
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;
@@ -64,7 +63,7 @@
 .think-chev {
   display: grid;
   color: var(--ink-3);
-  transition: transform 0.25s var(--ease);
+  transition: transform 220ms var(--ease);
 }
 .think.open .think-chev {
   transform: rotate(90deg);
@@ -75,16 +74,47 @@
   border-radius: 999px;
   font-size: 12px;
   color: #3f3f46;
-  box-shadow: inset 0 0 0 1px #e4e4e7;
+  border: 1px solid #e4e4e7;
+  background: #ffffff;
 }
+
+/* 矢量状态图标：执行中微旋 spinner / 完成绿勾 / 失败红点 */
+.think-st-ic {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+.think-st-ic.is-done {
+  background: rgba(22, 163, 74, 0.13);
+  color: #16a34a;
+}
+.think-st-ic.is-running {
+  color: #d97706;
+}
+.think-st-ic.is-error {
+  width: 8px;
+  height: 8px;
+  margin: 0 3.5px;
+  background: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+}
+.think-spin {
+  width: 14px;
+  height: 14px;
+  animation: think-spin 0.85s linear infinite;
+}
+
 .think-body {
   flex-basis: 100%;
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
   transition:
-    grid-template-rows 0.3s cubic-bezier(0.65, 0, 0.35, 1),
-    opacity 0.3s;
+    grid-template-rows 260ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 220ms ease;
 }
 .think.open .think-body {
   grid-template-rows: 1fr;
@@ -95,17 +125,17 @@
   overflow: hidden;
 }
 .think-scroll {
-  margin: 4px 0 0 8px;
-  padding: 2px 0 2px 22px;
-  background: linear-gradient(#ececee, #ececee) 6px 0 / 1.5px 100% no-repeat;
-  max-height: 260px;
+  margin: 4px 0 0 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid #e7e8ec;
+  background: #fafafa;
+  max-height: 280px;
   overflow-y: auto;
-  scrollbar-width: none;
+  scrollbar-width: thin;
 }
 .think-scroll.is-live {
-  max-height: 132px;
-  mask-image: linear-gradient(to bottom, transparent 0, #000 28px);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 28px);
+  max-height: 156px;
 }
 .think-scroll ol {
   list-style: none;
@@ -113,66 +143,100 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 9px;
 }
 .think-step {
-  position: relative;
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: 9px;
   font-size: 12px;
   line-height: 1.5;
-  animation: think-in 0.25s ease both;
+  animation: think-in 200ms ease both;
 }
-.think-step.is-pending {
-  display: none;
+.think-step-badge {
+  margin-top: 2px;
+  flex: none;
 }
-.think-step > div {
+.think-step-main {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
+  gap: 2px;
 }
-.think-step b {
+.think-step-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.think-step-top b {
   font-size: 12px;
   font-weight: 600;
-  color: #27272a;
+  color: #18181b;
 }
-.think-step span {
-  color: var(--ink-2);
-}
-.think-step em {
+.think-step-top em {
   flex: none;
   font-style: normal;
   font-size: 11px;
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;
 }
-.think-dot {
-  position: absolute;
-  left: -20px;
-  top: 6px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #22a06b;
-  box-shadow: 0 0 0 3px #fff;
+.think-step-desc {
+  font-size: 11.5px;
+  color: var(--ink-2);
 }
-.think-step.is-running .think-dot {
-  background: #f59e0b;
-  animation: think-pulse 1.2s infinite;
+
+/* 二级折叠：查看原始参数 */
+.think-raw-wrap {
+  margin-top: 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
 }
-.think-step.is-error .think-dot {
-  background: #dc2626;
+.think-raw-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 21px;
+  padding: 0 7px;
+  border-radius: 5px;
+  border: 1px solid #e4e4e7;
+  background: #ffffff;
+  color: #52525b;
+  font-size: 11px;
+  font-weight: 500;
 }
+.think-raw-toggle:hover {
+  background: #f4f4f5;
+  color: #18181b;
+}
+.think-raw-pre {
+  width: 100%;
+  margin: 0;
+  padding: 7px 9px;
+  border-radius: 7px;
+  border: 1px solid #e4e4e7;
+  background: #ffffff;
+  color: #3f3f46;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  line-height: 1.45;
+  max-height: 140px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
 .trace-more {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   height: 24px;
-  margin: 8px 0 2px 14px;
+  margin: 6px 0 0 6px;
   padding: 0 4px;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 500;
   color: #52525b;
 }
@@ -182,6 +246,7 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
 /* 右栏「过程」页 */
 .trail {
   padding: 16px 18px 40px;
@@ -256,7 +321,7 @@
 }
 .board-tab-badge {
   font-style: normal;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -265,20 +330,75 @@
   background: #fef3c7;
   color: #92400e;
 }
-@keyframes think-shine {
-  to {
-    background-position: -240% 0;
-  }
+
+/* 深曜石暗色主题（#0B1017 / #171E27 / #2C343E / #EFF2F7） */
+:root[data-theme='dark'] .think {
+  --ink-2: #a9b2be;
+  --ink-3: #7f8a99;
 }
-@keyframes think-pulse {
-  50% {
-    box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.18);
+:root[data-theme='dark'] .think-head {
+  background: #171e27;
+  border-color: #2c343e;
+  color: #cbd5e1;
+}
+:root[data-theme='dark'] .think.done .think-head:hover,
+:root[data-theme='dark'] .think.error .think-head:hover {
+  background: #1e2733;
+  border-color: #3d4856;
+  color: #eff2f7;
+}
+:root[data-theme='dark'] .think.live .think-head {
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(251, 191, 36, 0.36);
+}
+:root[data-theme='dark'] .think.live .think-label,
+:root[data-theme='dark'] .think-step-top b {
+  color: #eff2f7;
+}
+:root[data-theme='dark'] .think-scroll {
+  background: #171e27;
+  border-color: #2c343e;
+}
+:root[data-theme='dark'] .think-raw-toggle {
+  background: #121822;
+  border-color: #2c343e;
+  color: #a9b2be;
+}
+:root[data-theme='dark'] .think-raw-toggle:hover {
+  background: #1d2633;
+  color: #eff2f7;
+}
+:root[data-theme='dark'] .think-raw-pre {
+  background: #0b1017;
+  border-color: #2c343e;
+  color: #cbd5e1;
+}
+:root[data-theme='dark'] .think-st-ic.is-done {
+  background: rgba(34, 197, 94, 0.16);
+  color: #4ade80;
+}
+:root[data-theme='dark'] .think-st-ic.is-running {
+  color: #fbbf24;
+}
+:root[data-theme='dark'] .trace-more {
+  color: #a9b2be;
+}
+:root[data-theme='dark'] .trace-more:hover {
+  color: #eff2f7;
+}
+:root[data-theme='dark'] .trail h4 {
+  color: #cbd5e1;
+}
+
+@keyframes think-spin {
+  to {
+    transform: rotate(360deg);
   }
 }
 @keyframes think-in {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(3px);
   }
 }
 @media (prefers-reduced-motion: reduce) {

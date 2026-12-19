@@ -143,7 +143,7 @@
 .steps-node-wrap.is-running .steps-circle {
   border-color: #e4e4e7;
   background: #ffffff;
-  color: #2563eb;
+  color: var(--accent, #18181b);
 }
 .steps-node-wrap.is-done .steps-circle {
   border-color: #bbf7d0;
@@ -188,7 +188,7 @@
   color: #18181b;
 }
 .steps-node-ms {
-  font-size: 10.5px;
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
   color: #a1a1aa;
   min-height: 14px;
@@ -495,7 +495,7 @@
   border-radius: 999px;
   background: #fef3c7;
   color: #92400e;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 550;
 }
 .kb-chip-chev {
@@ -545,7 +545,7 @@
 }
 .kb-id {
   flex: none;
-  font-size: 10.5px;
+  font-size: 11px;
   color: #a1a1aa;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -578,7 +578,7 @@
   background: #faf6eb;
   border: 1px solid #f0e2bd;
   color: #854d0e;
-  font-size: 10.5px;
+  font-size: 11px;
 }
 
 @media (prefers-reduced-motion: reduce) {

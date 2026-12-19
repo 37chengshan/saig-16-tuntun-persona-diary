@@ -1,179 +1,47 @@
-import React, { useState as S, useEffect as E } from 'react'
+import React, { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Mark, Icon, Link, Arrow, goto, to, order } from './common'
-import { ISearch, IClose } from './icons'
+import { Mark } from './common'
 import Studio from './Studio'
+import { useAuth, findAppMeta } from './auth'
+import { AuthModal } from './AuthModal'
+import { LoginPage } from './LoginPage'
+import { initTheme } from './theme'
 import './hub.css'
-import Directory from './Portal'
-function Picker({ data, close }) {
-  const [q, set] = S(''),
-    [n, choose] = S(0)
-  const found = [...data.agents, ...data.tools].filter((m) =>
-    (m.name + ' ' + (m.panel || '') + ' ' + (m.subtitle || '')).toLowerCase().includes(q.trim().toLowerCase()),
-  )
-  E(() => {
-    const d = document.querySelector('#picker')
-    d.showModal()
-    d.querySelector('input').focus()
-  }, [])
-  E(() => {
-    document.querySelector('#picker .chosen')?.scrollIntoView({ block: 'nearest' })
-  }, [n])
-  return (
-    <dialog
-      id="picker"
-      onCancel={close}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) close()
-      }}
-    >
-      <div>
-        <header>
-          <ISearch />
-          <input
-            aria-label="搜索工具"
-            placeholder="搜索名称或功能"
-            value={q}
-            onChange={(e) => {
-              set(e.target.value)
-              choose(0)
-            }}
-            onKeyDown={(e) => {
-              if (e.nativeEvent.isComposing || !found.length) return
-              if (e.key === 'Enter') {
-                goto(to(found[n]))
-                close()
-              }
-              if (['ArrowDown', 'ArrowUp'].includes(e.key)) {
-                e.preventDefault()
-                choose((n + (e.key === 'ArrowDown' ? 1 : -1) + found.length) % found.length)
-              }
-            }}
-          />
-          <button aria-label="关闭搜索" onClick={close}>
-            <IClose />
-          </button>
-        </header>
-        <div className="results">
-          {found.map((m, i) => (
-            <Link className={i === n ? 'chosen' : ''} key={m.id} m={m}>
-              <Icon m={m} />
-              {m.name}
-              <span className="stretch" />
-              <Arrow />
-            </Link>
-          ))}
-          {!found.length && <p>没有找到匹配的工具</p>}
-        </div>
-      </div>
-    </dialog>
-  )
+import './dark.css'
+
+const Standalone = React.lazy(() => import('../agents/11-tuntun-mutual/standalone/index.jsx').then(m => ({default:m.StandaloneOrderDemo})))
+initTheme()
+const locationUrl = new URL(location.href)
+const id = locationUrl.searchParams.get('agent')
+if (location.pathname === '/deliverable' && ['11','11-tuntun-mutual'].includes(id)) {
+  locationUrl.pathname='/studio'
+  locationUrl.searchParams.set('agent','11')
+  for (const key of ['pair','view']) locationUrl.searchParams.delete(key)
+  history.replaceState(null,'',locationUrl)
 }
 function App() {
-  const [data, update] = S(null),
-    [error, fail] = S(''),
-    [url, route] = S(location.href),
-    [picker, show] = S(false)
-  E(() => {
-    let active = true
-    async function load() {
-      try {
-        const h = await fetch('/api/hub/health').then((r) => r.json())
-        const rank = (no) => {
-          const i = order.indexOf(no)
-          return i === -1 ? 999 : i
-        }
-        h.agents.sort((a, b) => rank(a.orderNo) - rank(b.orderNo))
-        const tools = h.lock
-          ? []
-          : await fetch('/api/hub/tools')
-              .then((r) => r.json())
-              .catch(() => [])
-        if (active) {
-          update({ ...h, tools })
-          fail('')
-        }
-      } catch {
-        fail('暂时无法连接服务')
-      }
-    }
-    load()
-    const interval = setInterval(() => {
-      if (!document.hidden && location.pathname !== '/studio') load()
-    }, 30000)
-    const change = () => {
-      route(location.href)
-      show(false)
-    }
-    addEventListener('popstate', change)
-    return () => {
-      clearInterval(interval)
-      active = false
-      removeEventListener('popstate', change)
-    }
-  }, [])
-  E(() => {
-    function keys(e) {
-      if (!data || data.lock || !(e.metaKey || e.ctrlKey)) return
-      if (e.key.toLowerCase() === 'k') {
-        e.preventDefault()
-        show((p) => !p)
-      }
-      if (e.shiftKey && e.key.toLowerCase() === 'h') {
-        e.preventDefault()
-        goto('/')
-      }
-    }
-    addEventListener('keydown', keys)
-    return () => removeEventListener('keydown', keys)
-  }, [data])
-  if (!data)
-    return (
-      <main className="center">
-        {error ? <button onClick={() => location.reload()}>{error} · 重试</button> : <Mark />}
-      </main>
-    )
-  const { pathname, searchParams: p } = new URL(url),
-    id = data.lock || p.get('agent') || '19',
-    m = data.agents.find((x) => x.id === id || x.orderNo === id),
-    t = data.tools.find((x) => x.id === p.get('id'))
-  const search = () => show(true)
-  document.title = data.lock || pathname === '/studio' ? m?.name || '工作室' : t?.name || '数命平台'
-  return (
-    <>
-      {picker && <Picker data={data} close={() => show(false)} />}
-      {data.lock || pathname === '/studio' ? (
-        m ? (
-          <Studio key={m.id} {...{ m, data, search }} />
-        ) : (
-          <a href="/">找不到这个应用，返回总站</a>
-        )
-      ) : pathname === '/tool' ? (
-        <div className="native">
-          <header>
-            <a href="/#list">← 返回总站</a>
-            <b>{t?.name || '专业工具'}</b>
-            <span className="stretch" />
-            <a href="/">书架</a>
-            {t?.available && (
-              <a href={t.url} target="_blank" rel="noreferrer">
-                在新窗口打开 ↗
-              </a>
-            )}
-          </header>
-          {t?.available ? (
-            <iframe title={t.name} src={t.url} allow="fullscreen" />
-          ) : (
-            <div className="center">
-              <p>服务暂时不可用</p>
-              <button onClick={() => location.reload()}>重新检测</button>
-            </div>
-          )}
-        </div>
-      ) : (
-        <Directory key={url} {...{ data, search }} />
-      )}
-    </>
-  )
+  const auth = useAuth()
+  const [open,setOpen] = useState(false)
+  const [data,setData] = useState(null)
+  const [error,setError] = useState(false)
+  useEffect(()=>{
+    const controller = new AbortController()
+    fetch('/api/hub/health',{signal:controller.signal}).then(r=>r.json()).then(h=>{
+      if (!h.ok || h.lock!=='11' || !h.agents.length) throw Error('未加载豚豚')
+      setData({...h,tools:[]})
+    }).catch(()=>{if(!controller.signal.aborted)setError(true)})
+    return ()=>controller.abort()
+  },[])
+  if (['/login','/auth/login','/auth/authorize'].includes(location.pathname)) return <LoginPage auth={auth}/>
+  if (location.pathname==='/deliverable' && ['12','13','14','15','16'].includes(id)) {
+    const app=findAppMeta(id)
+    return <React.Suspense fallback={<Mark/>}>
+      <Standalone orderNo={id} standalone authUser={auth.user} onOpenAuth={()=>setOpen(true)}/>
+      <AuthModal open={open} onClose={()=>setOpen(false)} auth={auth} currentAppId={app.id} currentAppName={app.name} contextLabel={app.name}/>
+    </React.Suspense>
+  }
+  if(error)return <main className="center"><button onClick={()=>location.reload()}>重新连接</button></main>
+  if(!data)return <main className="center"><Mark/></main>
+  return <Studio m={data.agents[0]} data={data} search={()=>location.assign('/studio?agent=11')}/>
 }
-createRoot(document.querySelector('#root')).render(<App />)
+createRoot(document.querySelector('#root')).render(<App/>)

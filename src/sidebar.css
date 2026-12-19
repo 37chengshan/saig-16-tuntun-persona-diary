@@ -9,7 +9,7 @@
   min-height: 0;
   background: #f7f7f8;
   box-shadow: inset -1px 0 0 var(--line);
-  transition: width 200ms var(--ease);
+  transition: width 300ms cubic-bezier(0.32, 0.72, 0, 1);
   user-select: none;
 }
 .sb[data-collapsed='true'] {
@@ -79,6 +79,7 @@
   place-items: center;
   color: #52525b;
   transition:
+    left 300ms cubic-bezier(0.32, 0.72, 0, 1),
     background 140ms ease,
     color 140ms ease;
 }
@@ -89,6 +90,10 @@
 .sb-collapse svg {
   width: var(--sb-icon);
   height: var(--sb-icon);
+  transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.sb[data-collapsed='true'] .sb-collapse svg {
+  transform: rotate(180deg);
 }
 
 .sb-scroll {
@@ -303,6 +308,32 @@
 .sb-avatar.busy i {
   background: #2563eb;
   animation: sb-pulse 1.2s ease-in-out infinite;
+}
+.sb-user-badge {
+  position: relative;
+  width: var(--sb-icon);
+  height: var(--sb-icon);
+  border-radius: 50%;
+  background: #18181b;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-grid;
+  place-items: center;
+}
+.sb-user-badge i {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #16a34a;
+  border: 1.5px solid #f7f7f8;
+}
+.sb-account-btn.is-authed .sb-bind-count {
+  color: #15803d;
+  font-weight: 600;
 }
 @keyframes sb-pulse {
   50% {

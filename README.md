@@ -21,6 +21,10 @@
 
 [元气 · 带饭](docs/日记-元气.svg) · [简洁 · 取件](docs/日记-简洁.svg) · [温柔 · 借书](docs/日记-温柔.svg)
 
+## 本地体验
+
+运行 `bash start.sh` 后打开[本单工作台](http://127.0.0.1:4180/studio?agent=11&demo=1&order=16)。也可进入[独立演练](http://127.0.0.1:4180/deliverable?agent=16)，演练数据与登录订单分开。右上角 Demo 使用虚拟同学和积分，关闭后登录可用实时订单。在线对话需要配置 OpenDesign，详见运行指南。
+
 ## 使用画面
 
 [![元气日记](docs/screenshots/01.png)](docs/screenshots/01.png) [![简洁日记](docs/screenshots/02.png)](docs/screenshots/02.png) [![温柔日记](docs/screenshots/03.png)](docs/screenshots/03.png) [![分享预览](docs/screenshots/04.png)](docs/screenshots/04.png) [![手机端](docs/screenshots/05.png)](docs/screenshots/05.png)

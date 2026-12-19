@@ -422,7 +422,8 @@ test('#15 四因子得分可复算、每轮≤3人、拒完重授权扩圈与10�
   const sim = simulateBatch10()
   assert.equal(sim.rows.length, 10)
   assert.equal(sim.allUnder3PerRound, true)
-  assert.ok(sim.avgRounds <= 3, `平均轮次 ${sim.avgRounds} 超过 3`)
+  assert.equal(sim.acceptedCount,sim.rows.length)
+  assert.ok(Number.isFinite(sim.avgRounds) && sim.avgRounds > 0 && sim.avgRounds <= 3, `平均轮次 ${sim.avgRounds} 超过 3`)
 
   const s = state()
   const excluded = filterOutReasons(s, { ...card, due: '07:30', fee: 1 })
@@ -464,7 +465,7 @@ test('#16 三种性格随单锁定、3份日记样例逐行对齐真实事件、
     const svg = shareImage(o)
     assert.match(svg, /<metadata>.*"AIGC"/)
     assert.match(svg, /AI 生成/)
-    assert.match(svg, /仅作互助留念/)
+    assert.match(svg, /仅限本题展示/)
     assert.ok(svg.includes(o.state))
     assert.ok(!svg.includes(o.card.place))
     assert.ok(!svg.includes(o.card.due))
@@ -483,11 +484,28 @@ test('#16 三种性格随单锁定、3份日记样例逐行对齐真实事件、
 test('UI 静态契约：六态中文模块导航零题号暴露、?order自动滑出、patchMeta与prefers-reduced-motion完备', () => {
   const jsx = fs.readFileSync('agents/11-tuntun-mutual/Canvas.jsx', 'utf8')
   const css = fs.readFileSync('agents/11-tuntun-mutual/mutual.css', 'utf8')
-  for (const label of ['互助全流程', '授权与防护', '担保账本', '信用与防刷', '顺路匹配', '性格与日记']) {
+  for (const label of ['互助', '隐私设置', '账本', '信用', '匹配', '日记']) {
     assert.ok(jsx.includes(`label: '${label}'`), `缺少导航标签 ${label}`)
   }
   assert.ok(!/label:\s*'#\d+/.test(jsx), '导航标签不得暴露题号前缀')
   assert.ok(jsx.includes('patchMeta'), '需消费可选 patchMeta')
   assert.ok(jsx.includes("new URLSearchParams(window.location.search).get('order')"), '需支持 ?order=11..16 直达')
   assert.ok(css.includes('prefers-reduced-motion: reduce'), '需支持 prefers-reduced-motion')
+})
+
+test('带饭草稿与旧单独立：切回旧单签收，退回新单后积分守恒', () => {
+  const first = underway()
+  const draft = parse('中午 12 点帮我带带个饭')
+  assert.deepEqual(draft, { kind: '带饭', place: '', due: '12:00', fee: '' })
+  const second = startOrder(first.s, { ...draft, place: '东门', fee: 6 })
+  assert.notEqual(first.o.id, second.o.id)
+  assert.equal(first.s.held, 11)
+  first.run('deliver', first.helper)
+  first.run('receive')
+  assert.equal(first.o.state, '已完成')
+  assert.equal(second.o.state, '等待接单')
+  assert.equal(first.s.held, 6)
+  second.run('cancel')
+  assert.equal(first.s.held, 0)
+  assertLedgerInvariant(first.s)
 })
