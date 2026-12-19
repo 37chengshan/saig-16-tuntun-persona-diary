@@ -94,7 +94,7 @@ function App() {
           fail('')
         }
       } catch {
-        fail('无法连接本机服务')
+        fail('暂时无法连接服务')
       }
     }
     load()
@@ -146,7 +146,7 @@ function App() {
         m ? (
           <Studio key={m.id} {...{ m, data, search }} />
         ) : (
-          <a href="/">找不到这个智能体，返回总站</a>
+          <a href="/">找不到这个应用，返回总站</a>
         )
       ) : pathname === '/tool' ? (
         <div className="native">
@@ -165,7 +165,7 @@ function App() {
             <iframe title={t.name} src={t.url} allow="fullscreen" />
           ) : (
             <div className="center">
-              <p>本地服务未连接</p>
+              <p>服务暂时不可用</p>
               <button onClick={() => location.reload()}>重新检测</button>
             </div>
           )}

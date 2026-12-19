@@ -140,7 +140,7 @@ function Stage({ items }) {
         </Suspense>
         <h1>
           <Penguin />
-          智能体
+          应用
         </h1>
       </div>
       <Carousel items={items} paused={paused} />
@@ -168,7 +168,7 @@ export default function Directory({ data, search }) {
             数命平台
           </a>
           <nav aria-label="切换目录">
-            {['智能体', '专业工具'].map((v, i) => (
+            {['应用', '专业工具'].map((v, i) => (
               <a
                 key={v}
                 aria-current={!!i === tools ? 'page' : undefined}
@@ -196,7 +196,7 @@ export default function Directory({ data, search }) {
         {!tools && <Stage items={items} />}
         <section className={'catalog' + (tools ? ' tools' : '')}>
           <h2>
-            {tools ? '专业工具' : '全部智能体'}
+            {tools ? '专业工具' : '全部应用'}
             <sup>{String(items.length).padStart(2, '0')}</sup>
           </h2>
           {items.map((m) => {

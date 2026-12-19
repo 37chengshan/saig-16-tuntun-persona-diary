@@ -464,7 +464,7 @@ test('#16 三种性格随单锁定、3份日记样例逐行对齐真实事件、
     const svg = shareImage(o)
     assert.match(svg, /<metadata>.*"AIGC"/)
     assert.match(svg, /AI 生成/)
-    assert.match(svg, /仅限本题展示/)
+    assert.match(svg, /仅作互助留念/)
     assert.ok(svg.includes(o.state))
     assert.ok(!svg.includes(o.card.place))
     assert.ok(!svg.includes(o.card.due))

@@ -42,4 +42,4 @@ export const schema = z.object({
 })
 
 export const instruction =
-  '从用户求助中提取四元组公开白名单 { kind, place, due, fee } 写入当前画布草稿（place 仅限 14 个校内公共交接点，due 为 HH:mm，fee 为 0-50 整数，0 代表未提及待主人补填）；只写草稿不代主人确认，绝不写入任何个人敏感信息。'
+  '从用户求助中提取互助任务卡 { kind, place, due, fee } 写入当前画布草稿（place 仅限 14 个校内公共交接点，due 为 HH:mm，fee 为 0-50 整数，0 代表未提及待同学补填）；只写草稿不代同学确认，绝不写入任何个人敏感信息。'

@@ -33,7 +33,7 @@ export const Think = memo(function Think({ steps = [], status = 'done', t0, tota
       : '正在思考'
     : status === 'error'
       ? '没有完成'
-      : '已思考 ' + fmt(totalMs) + (done ? ' · ' + done + ' 步' : '')
+      : '已思考' + (done ? ' · ' + done + ' 步' : '')
   return (
     <div className={'think ' + (live ? 'live' : status === 'error' ? 'error' : 'done') + (show ? ' open' : '')}>
       <button type="button" className="think-head" onClick={() => !live && setOpen(!open)} aria-expanded={show}>
@@ -66,7 +66,6 @@ export const Think = memo(function Think({ steps = [], status = 'done', t0, tota
                       <b>{st.title}</b>
                       {last?.text && <span>{last.text}</span>}
                     </div>
-                    {st.ms != null && st.status !== 'running' && <em>{fmt(st.ms)}</em>}
                   </li>
                 )
               })}

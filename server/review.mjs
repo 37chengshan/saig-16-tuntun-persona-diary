@@ -67,11 +67,11 @@ export async function classify({ reviews, local }, predictor = predict) {
     await Promise.all(
       chunks.map(async (batch) => {
         let result,
-          source = '本地规则初分'
+          source = '自动初分'
         if (!local) {
           try {
             result = await predictor(batch, AbortSignal.timeout(15000))
-            source = '在线分类'
+            source = '智能分类'
           } catch {}
         }
         return batch.map((r, i) => ({ ...r, ...(result?.[i] || localRow(r)), id: r.id, source }))
@@ -91,7 +91,7 @@ export const confirm = z
   .superRefine((v, c) => {
     if ((v.review.category === 'bad' || classifyReview(v.review) === 'bad') && !v.second)
       c.addIssue({ code: 'custom', message: '差评须再次确认' })
-    if (violations(v.reply).length) c.addIssue({ code: 'custom', message: '请修改回复' })
+    if (violations(v.reply).length) c.addIssue({ code: 'custom', message: '请调整回复内容' })
   })
 export function csv(rows) {
   return (

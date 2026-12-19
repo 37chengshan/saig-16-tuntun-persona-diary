@@ -35,7 +35,7 @@ app.use('/api/*', async (c, next) => {
   const origin = c.req.header('Origin'),
     host = c.req.header('Host')
   if ((host && !/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(host)) || (origin && origin !== 'http://' + host))
-    return c.json({ message: '只允许本机访问' }, 403)
+    return c.json({ message: '当前环境不支持此访问方式' }, 403)
   if (
     c.req.method === 'POST' &&
     !/^(application\/json|image\/(png|jpeg|webp))\b/.test(c.req.header('content-type') || '')
@@ -79,7 +79,7 @@ if (!only) {
 }
 async function chat(c) {
   const a = resolve(c.req.param('id') || '19')
-  if (!a || !allowed(a.m.orderNo)) return c.json({ message: '未开放此应用' }, 404)
+  if (!a || !allowed(a.m.orderNo)) return c.json({ message: '此应用暂未开放' }, 404)
   const parsed = request.safeParse(await c.req.json())
   if (!parsed.success) return c.json({ message: '请检查消息长度和附件内容。' }, 400)
   let llm
@@ -110,7 +110,7 @@ async function chat(c) {
             ? '内容未通过检查，请手动调整。'
             : deadline.aborted
               ? '等待超过 45 秒，请重试。'
-              : '模型暂时无法生成，请重试。',
+              : 'AI 暂时无法生成，请重试。',
         retryable: true,
       })
     }
@@ -132,7 +132,7 @@ app.post('/api/hub/ocr', async (c) => {
     if (!text) throw Error()
     return c.json({ text })
   } catch {
-    return c.json({ message: '本机识别失败，请检查中文识别包或粘贴文字。' }, 422)
+    return c.json({ message: '图片识别失败，请粘贴文字重试。' }, 422)
   } finally {
     scanning = false
   }
@@ -218,10 +218,10 @@ app.all('/api/taoxianju/*', async (c) => {
     return new Response(r.body, { status: r.status, headers: outHeaders })
   } catch {
     if (isSse && c.req.raw.signal?.aborted) return new Response(null, { status: 499 })
-    return c.json({ ok: false, offline: true, message: '陶仙居本机门店服务(4191)未启动，已切换离线模式' }, 503)
+    return c.json({ ok: false, offline: true, message: '陶仙居门店服务暂未连接，已切换离线模式' }, 503)
   }
 })
-app.all('/api/*', (c) => c.json({ message: '没有此接口' }, 404))
+app.all('/api/*', (c) => c.json({ message: '请求的功能不存在' }, 404))
 app.get('/', serveStatic({ path: './dist/welcome.html' }))
 app.use('*', serveStatic({ root: './dist' }))
 app.get('/studio', serveStatic({ path: './dist/index.html' }))

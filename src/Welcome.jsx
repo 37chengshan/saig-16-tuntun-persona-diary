@@ -26,7 +26,7 @@ export function Host({ phase, small, onTap, presence }) {
           type="button"
           className="host-av host-av-orb"
           onClick={onTap}
-          aria-label="智能引擎状态"
+          aria-label="助手状态"
           title="切换工作台"
         >
           <GrokOrb active={phase !== 'idle'} size={small ? 42 : 68} look={look} />
@@ -58,10 +58,10 @@ export function Welcome({ m, open, load, attach, fill, demo, tools }) {
   const cards = [
     [m.panel, m.subtitle, open, <Icon m={m} size={23} />],
     review
-      ? ['试用样例', '导入 50 条模拟评价', demo, <GrokOrb active size={22} look={LOOKS.rubik} />]
+      ? ['试用示例', '导入 50 条示例评价', demo, <GrokOrb active size={22} look={LOOKS.rubik} />]
       : ['从示例开始', m.quickStarters[0].prompt, fill, <GrokOrb active size={22} look={LOOKS.rubik} />],
     ['导入资料', review ? '截图、CSV 或文本文件' : '图片识别或文本文件', attach, <IPlus />],
-    ['技能与工具', m.tool, tools, <ILayers />],
+    ['可用功能', m.tool, tools, <ILayers />],
   ]
   return (
     <div className="welcome">

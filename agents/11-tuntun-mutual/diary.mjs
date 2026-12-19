@@ -32,7 +32,7 @@ const PALETTES = [
   },
 ]
 
-// Original Yangtze finless porpoise schematic vector drawn solely for SAIG T02 demonstration.
+// Original Yangtze finless porpoise schematic vector drawn for the Tuntun mutual-aid diary.
 export function dolphin(x, y, color = '#79b5ce', scale = 1, style = 0) {
   const mouth =
     style === 0
@@ -101,8 +101,8 @@ export function shareImage(order) {
       )
       .join('')}
     <path d="M68 ${height - 106}H832" stroke="${theme.accent}" stroke-opacity="0.28" stroke-width="1.2"/>
-    <text x="68" y="${height - 56}" font-size="21" fill="${theme.muted}">虚拟互助记录 · AI 生成 · 已自动隐去地点、时刻与昵称</text>
-    <text x="832" y="${height - 56}" font-size="21" text-anchor="end" fill="${theme.muted}">豚豚示意形象仅限本题展示，不作商用</text>
+    <text x="68" y="${height - 56}" font-size="21" fill="${theme.muted}">互助纪念卡 · AI 生成 · 已自动隐去地点、时刻与昵称</text>
+    <text x="832" y="${height - 56}" font-size="21" text-anchor="end" fill="${theme.muted}">豚豚示意形象仅作互助留念，不作商用</text>
   </g>
 </svg>`
 }

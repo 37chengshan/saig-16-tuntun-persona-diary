@@ -189,12 +189,12 @@ export const request = z.object({
 })
 export function model(env = process.env) {
   if (!createOpenAICompatible || env.SAIG_OFFLINE === '1' || !env.OPENDESIGN_API_KEY?.trim())
-    throw Object.assign(Error('未启用在线生成，请配置 OPENDESIGN_API_KEY 或使用本地编辑。'), {
+    throw Object.assign(Error('在线生成暂未开启，已切换到本地编辑。'), {
       status: 503,
       code: 'llm_not_configured',
     })
   if ([env.AMR_MODEL, env.LLM_MODEL].some((v) => v && v !== modelId))
-    throw Object.assign(Error('模型配置不符合要求'), { status: 400, code: 'model_not_allowed' })
+    throw Object.assign(Error('当前配置暂不可用'), { status: 400, code: 'model_not_allowed' })
   return createOpenAICompatible({
     name: 'opendesign-amr',
     baseURL: 'https://amr-link.open-design.ai/v1',
@@ -227,16 +227,16 @@ export async function runChat(agent, input, send, llm, signal, run = streamText)
   const cite = (list) => list.map((k) => '[' + k.id + '] ' + k.title + '\n' + k.text).join('\n\n')
   await send('sources', {
     sources: [
-      { kind: 'local', label: m.name + ' · 业务规则' },
+      { kind: 'local', label: m.name + ' · 服务说明' },
       ...hits.map((k) => ({
         kind: 'knowledge',
         id: k.id,
         label: k.title,
-        source: k.source || m.name + '本地知识库',
+        source: k.source || m.name + '参考资料',
         matchedTerms: k.matchedTerms || [],
         snippet: k.snippet || '',
       })),
-      { kind: 'input', label: '本次对话与画布' },
+      { kind: 'input', label: '本次对话与当前内容' },
     ],
   })
   const knowledge = hits.length
@@ -327,7 +327,7 @@ export async function runChat(agent, input, send, llm, signal, run = streamText)
     }
     if (violations(body + ' ' + JSON.stringify(patch), m.orderNo).length) {
       reason = '\n上次输出未通过隐私或用语检查，删除个人信息、夸大承诺和诱导评价后重写。'
-      if (attempt === 1) throw Object.assign(Error('请修改不合规内容'), { code: 'compliance_blocked' })
+      if (attempt === 1) throw Object.assign(Error('请调整措辞后重试'), { code: 'compliance_blocked' })
       continue
     }
     if (m.orderNo === '19' && input.canvasContext?.review && !patch) patch = { reply: body.trim() }

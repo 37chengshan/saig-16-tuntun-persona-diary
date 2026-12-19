@@ -17,11 +17,11 @@ function contextUsed(session) {
 }
 const PARTS = [
   ['messages', '对话', '#3b82f6'],
-  ['tools', '工具', '#f97316'],
+  ['tools', '功能', '#f97316'],
   ['skills', '技能', '#14b8a6'],
-  ['knowledge', '知识资料', '#eab308'],
-  ['canvas', '画布内容', '#8b5cf6'],
-  ['prompt', '系统提示', '#71717a'],
+  ['knowledge', '参考资料', '#eab308'],
+  ['canvas', '当前内容', '#8b5cf6'],
+  ['prompt', '对话说明', '#71717a'],
 ]
 const pct = (n) => {
   const v = (n / WINDOW) * 100
@@ -47,8 +47,8 @@ function ContextMeter({ session, onNewChat }) {
   return (
     <div className="sb-ctx-wrap" ref={box}>
       {open && (
-        <div className="ctx-pop" role="dialog" aria-label="上下文用量">
-          <b className="ctx-title">上下文</b>
+        <div className="ctx-pop" role="dialog" aria-label="对话容量">
+          <b className="ctx-title">对话容量</b>
           <div className="ctx-sum">
             <span>{pct(n)} 已用</span>
             <span>
@@ -101,8 +101,8 @@ function ContextMeter({ session, onNewChat }) {
           </div>
         </div>
       )}
-      <button type="button" className="sb-ctx" aria-expanded={open} onClick={() => setOpen(!open)} title={'上下文已用 ' + n.toLocaleString() + ' / 1,000,000'}>
-        <span>上下文</span>
+      <button type="button" className="sb-ctx" aria-expanded={open} onClick={() => setOpen(!open)} title={'对话容量已用 ' + n.toLocaleString() + ' / 1,000,000'}>
+        <span>对话容量</span>
         <span className="sb-ctx-bar">
           <i style={{ width: (n ? Math.max((n / WINDOW) * 100, 2) : 0) + '%' }} />
         </span>
@@ -147,7 +147,7 @@ export function Sidebar({
   }
   return (
     <>
-      <aside className="sb" data-collapsed={collapsed ? 'true' : 'false'} aria-label="智能体侧栏">
+      <aside className="sb" data-collapsed={collapsed ? 'true' : 'false'} aria-label="应用侧栏">
         <div className="sb-head">
           {locked ? (
             <div className="sb-brand" aria-label={m.name}>
@@ -236,9 +236,9 @@ export function Sidebar({
           </div>
 
           {!locked && data.agents?.length > 1 && (
-            <div className="sb-group" role="group" aria-label="智能体">
+            <div className="sb-group" role="group" aria-label="应用">
               <div className="sb-heading">
-                智能体
+                应用
                 {!collapsed && (
                   <button type="button" className="sb-more" aria-expanded={more} onClick={flip}>
                     {more ? '收起' : '其他 ' + (data.agents.length - 1)}

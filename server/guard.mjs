@@ -12,9 +12,9 @@ export function violations(text, orderNo = '') {
       /最正宗|全网最|全网最低|国家级唯一|纯天然零添加|第一(?!步|次|天|页|条|项|批|版|章|节|部分|时间|视觉|个|层|阶段|轮|行|列|张|份|年|月|周|届|号|种|类|碗|口|单|位|眼|问|句|封|回|期|档)|顶级|保健|养胃|暖胃|包治|治愈|五星.{0,5}(?:返|送|奖励)|好评.{0,4}(?:返|赠|送|换)|改.{0,2}好评|删.{0,2}差评|刷好评|返现|百分百保证/g,
     ) || []
   const roiHits = normalized.match(ROI_PROMISE_RE) || []
-  if (roiHits.length) hits.push(...(orderNo === '31' ? ['收益承诺红线'] : roiHits))
+  if (roiHits.length) hits.push(...(orderNo === '31' ? ['收益承诺用语'] : roiHits))
   if (orderNo === '31' && /(?:\d+(?:\.\d+)?\s*(?:个月|月|周|年)内?回本|回本周期\s*\d+|净收益)/.test(normalized)) {
-    hits.push('收益承诺红线')
+    hits.push('收益承诺用语')
   }
   if (hasPrivate(text)) hits.push('个人信息')
   return [...new Set(hits)]
