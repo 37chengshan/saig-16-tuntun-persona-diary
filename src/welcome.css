@@ -1,0 +1,218 @@
+.host {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  flex-direction: column;
+  position: relative;
+  margin: 0 auto 22px;
+}
+.host-av {
+  position: relative;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 4px #ffffff,
+    0 12px 32px rgba(24, 24, 27, 0.09);
+  transition: transform 220ms var(--ease);
+}
+.host-av:hover {
+  transform: translateY(-2px);
+}
+.host-av-orb {
+  border: 0;
+  background: #ffffff;
+  padding: 6px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.cat {
+  position: relative;
+  display: block;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 100%, oklch(0.92 0.036 var(--h)), var(--tint) 60%, #fff);
+  padding: 0;
+  border: 0;
+  isolation: isolate;
+}
+.cat-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+  transform: translateY(6%) scale(1.02);
+  transition: opacity 0.2s var(--ease);
+  pointer-events: none;
+}
+.host-name {
+  display: inline-block;
+  z-index: 1;
+  margin-top: -12px;
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow:
+    0 2px 8px rgba(24, 24, 27, 0.08),
+    inset 0 0 0 1px rgba(24, 24, 27, 0.06);
+  font-weight: 600;
+  font-size: 11.5px;
+  color: #27272a;
+}
+.host.small {
+  margin: 0 auto 4px;
+}
+
+.thread .intro {
+  margin: auto 0;
+  padding-top: min(2.5vh, 20px);
+}
+
+.welcome {
+  text-align: center;
+  min-height: 260px;
+}
+.welcome > p {
+  font-size: 14px;
+  line-height: 1.65;
+  color: #27272a;
+  margin: 0 auto 18px;
+  text-wrap: balance;
+}
+
+/* 叠牌快捷入口：顺滑 ease-out 展开，无布局跳动 */
+.deck {
+  position: relative;
+  max-width: 520px;
+  margin: 0 auto;
+  height: 88px;
+  transition: height 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.deck.is-open {
+  height: 244px;
+}
+.deck-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 54px;
+  width: 100%;
+  gap: 12px;
+  padding: 0 12px 0 15px;
+  border-radius: 13px;
+  text-align: left;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 1px rgba(24, 24, 27, 0.08),
+    0 4px 14px rgba(24, 24, 27, 0.04);
+  transform-origin: 50% 0;
+  color: #71717a;
+  transform: translateY(calc(var(--i) * 8px)) scale(calc(1 - var(--i) * 0.04));
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms ease,
+    background 180ms ease,
+    color 180ms ease;
+  transition-delay: calc(var(--i) * 20ms);
+}
+.deck-card:active {
+  transform: translateY(calc(var(--i) * 60px)) scale(0.99);
+}
+.deck:not(.is-open) .deck-card:active {
+  transform: translateY(calc(var(--i) * 8px)) scale(calc(0.99 - var(--i) * 0.04));
+}
+.deck-card small {
+  width: 17px;
+  font:
+    11px ui-monospace,
+    monospace;
+  color: #a1a1aa;
+}
+.deck-t {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.deck-t b {
+  flex: none;
+  font-weight: 600;
+  font-size: 13px;
+  color: #18181b;
+}
+.deck-t span {
+  font-size: 11.5px;
+  color: #71717a;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.deck-ph {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: #f5f5f7;
+  color: #27272a;
+}
+.deck:not(.is-open) .deck-card:not(:first-child) > * {
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+.deck.is-open .deck-card > * {
+  opacity: 1;
+  transition: opacity 180ms ease 40ms;
+}
+.deck.is-open .deck-card {
+  transform: translateY(calc(var(--i) * 60px));
+}
+.deck.is-open .deck-card:hover {
+  background: #fafafa;
+  color: #18181b;
+  box-shadow:
+    0 0 0 1px rgba(24, 24, 27, 0.16),
+    0 8px 20px rgba(24, 24, 27, 0.06);
+}
+.deck-hint {
+  margin: 6px auto 0;
+  font-size: 11.5px;
+  color: #71717a;
+  height: 26px;
+}
+.deck-hint:hover {
+  color: #18181b;
+}
+
+@media (max-width: 560px) {
+  .thread .intro {
+    padding-top: 1vh;
+  }
+  .deck-card {
+    gap: 8px;
+    padding: 0 10px;
+  }
+  .deck-ph {
+    width: 30px;
+    height: 30px;
+  }
+}
+@media (max-height: 660px) {
+  .thread .intro {
+    padding-top: 0;
+  }
+  .welcome {
+    min-height: 150px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .deck-card,
+  .deck,
+  .host-av {
+    transition: none;
+  }
+}

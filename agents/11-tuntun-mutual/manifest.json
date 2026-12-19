@@ -1,0 +1,51 @@
+{
+  "id": "11-tuntun-mutual",
+  "name": "豚豚青年互助",
+  "orderNo": "11",
+  "subtitle": "顺路互助 · 授权保护 · 担保积分与豚豚日记",
+  "kubaiIcon": "message-circle-heart",
+  "oklchHue": 55,
+  "panel": "互助工作台",
+  "placeholder": "想请顺路同学帮什么忙，几点在哪个楼门口或地标见？",
+  "stagePresence": "orb-only",
+  "defaultPanelWidth": 680,
+  "panelDefaultOpen": true,
+  "composerCapabilities": {
+    "imagePasteAndDrop": false,
+    "fileImportAccept": [
+      ".csv",
+      ".txt",
+      ".png",
+      ".jpg",
+      ".webp"
+    ],
+    "voiceInput": true
+  },
+  "quickStarters": [
+    {
+      "prompt": "中午十二点半前帮我带份饭，送到二号楼门口，跑腿费 5 积分。",
+      "label": "带饭到二号楼",
+      "actionType": "prompt"
+    },
+    {
+      "prompt": "下午三点前帮我去东门取个包裹送到图书馆，愿付 6 积分。",
+      "label": "顺路取件到馆",
+      "actionType": "prompt"
+    },
+    {
+      "prompt": "下午五点帮我送一本书到六号楼门口，酬谢 5 积分。",
+      "label": "借书送六号楼",
+      "actionType": "prompt"
+    },
+    {
+      "prompt": "傍晚六点半前帮我带把伞到教学楼，酬谢 4 积分。",
+      "label": "教学楼送伞",
+      "actionType": "prompt"
+    }
+  ],
+  "rightCanvasComponent": "11-tuntun-mutual",
+  "redlines": [
+    "只起草四元组公开任务卡（事项、校内公共交接点、截止时刻、1至50虚拟积分），花钱、见面与公开位置三类决定必须由主人亲自确认。",
+    "严禁在对话或任务卡中采集、复述或输出真实名字、私人联络方式、社交账号、宿舍房号、个人课表、取货凭条与实时轨迹；全程仅使用本机沙盒虚拟积分，零真实支付。"
+  ]
+}

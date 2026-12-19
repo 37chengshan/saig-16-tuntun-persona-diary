@@ -1,0 +1,145 @@
+[
+  {
+    "id": "police",
+    "name": "公安视觉安防",
+    "subtitle": "摄像头管理与预警复核",
+    "kubaiIcon": "grid",
+    "oklchHue": 250,
+    "port": 3000,
+    "path": "/",
+    "key": "engine",
+    "expected": "saig-vms-core-rust"
+  },
+  {
+    "id": "screen",
+    "name": "无图投屏",
+    "subtitle": "公共态势",
+    "kubaiIcon": "play",
+    "oklchHue": 230,
+    "port": 3147,
+    "path": "/",
+    "key": "service",
+    "expected": "saig-public-bigscreen-isolated"
+  },
+  {
+    "id": "store",
+    "name": "陶仙居门店",
+    "subtitle": "收银、后厨、语音记账和会员",
+    "kubaiIcon": "store",
+    "oklchHue": 18,
+    "port": 4191,
+    "path": "/",
+    "key": "service",
+    "expected": "item49-taoxianju"
+  },
+  {
+    "id": "order",
+    "name": "扫码点单",
+    "subtitle": "顾客端",
+    "kubaiIcon": "shopping-bag",
+    "oklchHue": 35,
+    "port": 4191,
+    "path": "/m?table=A03",
+    "key": "service",
+    "expected": "item49-taoxianju"
+  },
+  {
+    "id": "cafe",
+    "name": "同心咖啡排班",
+    "subtitle": "远程上岗与无障碍排班",
+    "kubaiIcon": "coffee",
+    "oklchHue": 148,
+    "port": 4192,
+    "path": "/",
+    "key": "title",
+    "expected": "同心咖啡厅"
+  },
+  {
+    "id": "design",
+    "name": "老街文创",
+    "subtitle": "图案打样和 AI 标识自查",
+    "kubaiIcon": "sparkles",
+    "oklchHue": 196,
+    "port": 3051,
+    "path": "/?tab=patterns",
+    "key": "port",
+    "expected": 3051
+  },
+  {
+    "id": "audit",
+    "name": "标识自查",
+    "subtitle": "版权",
+    "kubaiIcon": "circle-check",
+    "oklchHue": 128,
+    "port": 3051,
+    "path": "/?tab=audit",
+    "key": "port",
+    "expected": 3051
+  },
+  {
+    "id": "plan",
+    "name": "文化活动策划",
+    "subtitle": "活动方案与报名管理",
+    "kubaiIcon": "clock",
+    "oklchHue": 44,
+    "port": 3053,
+    "path": "/",
+    "key": "port",
+    "expected": 3053
+  },
+  {
+    "id": "event",
+    "name": "空间布置",
+    "subtitle": "场地分析和活动布置",
+    "kubaiIcon": "compass",
+    "oklchHue": 270,
+    "port": 4193,
+    "path": "/",
+    "key": "voice",
+    "expected": "browser-webspeech"
+  },
+  {
+    "id": "print",
+    "name": "报价与印前",
+    "subtitle": "物料核算、报价审查和印刷文件",
+    "kubaiIcon": "shopping-cart-plus",
+    "oklchHue": 40,
+    "port": 4194,
+    "path": "/",
+    "key": "service",
+    "expected": "item55-quote-prepress"
+  },
+  {
+    "id": "site",
+    "name": "施工打卡",
+    "subtitle": "现场照片与进度验收",
+    "kubaiIcon": "circle-check",
+    "oklchHue": 155,
+    "port": 4195,
+    "path": "/",
+    "key": "service",
+    "expected": "fengniao-site-checkin"
+  },
+  {
+    "id": "street",
+    "name": "江岸老街与巴公房子",
+    "subtitle": "老街讲解和双语住客问答",
+    "kubaiIcon": "map-pin",
+    "oklchHue": 200,
+    "port": 3052,
+    "path": "/?mode=old_street",
+    "key": "corpora",
+    "expected": true
+  },
+  {
+    "id": "house",
+    "name": "巴公房子",
+    "subtitle": "English",
+    "kubaiIcon": "home",
+    "oklchHue": 212,
+    "port": 3052,
+    "path": "/?mode=bagong_house&lang=en",
+    "key": "corpora",
+    "expected": true
+  }
+]

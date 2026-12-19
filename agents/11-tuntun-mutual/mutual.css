@@ -1,0 +1,935 @@
+/* 豚豚校园互助 A2A 生产级右侧工作台样式（90% 中性黑白灰 + 1px 分割线 + 轻印章按钮 + 无套娃容器） */
+.tt-root {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  background: #ffffff;
+  color: #18181b;
+  font-size: 12.5px;
+  line-height: 1.56;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 顶部紧凑 6 态切换条（1440px 严格单行不折行，中性浅灰激活态 + 2px 主色底线） */
+.tt-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 2px;
+  padding: 5px 12px;
+  border-bottom: 1px solid #e7e8ea;
+  background: #ffffff;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: none;
+}
+.tt-nav::-webkit-scrollbar {
+  display: none;
+}
+.tt-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #52525b;
+  background: transparent;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  flex: none;
+  transition:
+    background 150ms ease,
+    color 150ms ease;
+}
+.tt-tab:hover {
+  background: rgba(24, 24, 27, 0.04);
+  color: #18181b;
+}
+.tt-tab[aria-selected='true'] {
+  background: rgba(24, 24, 27, 0.06);
+  color: #18181b;
+  font-weight: 600;
+}
+.tt-tab[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: -5px;
+  height: 2px;
+  border-radius: 1px;
+  background: oklch(0.58 0.14 48);
+}
+
+/* 全局单行状态摘要 + 校园实景窄幅氛围徽章 */
+.tt-statusbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 10px;
+  height: 36px;
+  padding: 0 12px;
+  background: #f9f9fb;
+  border-bottom: 1px solid #ececee;
+  font-size: 11.5px;
+  color: #52525b;
+  overflow-x: auto;
+  scrollbar-width: none;
+  white-space: nowrap;
+  flex: none;
+}
+.tt-statusbar::-webkit-scrollbar {
+  display: none;
+}
+.tt-statusbar b {
+  color: #18181b;
+  font-weight: 600;
+}
+.tt-campus-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 1px 7px 1px 2px;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px solid rgba(24, 24, 27, 0.12);
+  color: #27272a;
+  font-size: 11px;
+  font-weight: 600;
+  flex: none;
+}
+.tt-campus-badge img {
+  width: 38px;
+  height: 20px;
+  border-radius: 4px;
+  object-fit: cover;
+  display: block;
+}
+
+.tt-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+  background: #a1a1aa;
+}
+.tt-dot.ok {
+  background: oklch(0.62 0.15 155);
+}
+.tt-dot.warn {
+  background: oklch(0.68 0.15 75);
+}
+.tt-dot.live {
+  background: oklch(0.62 0.15 45);
+}
+
+/* 主滚动区：通栏细线分隔，杜绝卡片套卡片 */
+.tt-body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 14px 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.tt-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #ececee;
+}
+.tt-sec:last-child {
+  border-bottom: 0;
+  padding-bottom: 4px;
+}
+.tt-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tt-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #52525b;
+  letter-spacing: 0.01em;
+}
+.tt-sub {
+  font-size: 11.5px;
+  color: #71717a;
+}
+
+/* #11 三个真实校园快捷场景（左侧 36×36px 圆角实拍缩略图） */
+.tt-scene-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+@container panel (max-width: 520px) {
+  .tt-scene-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.tt-scene-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid #e4e4e7;
+  background: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 140ms ease,
+    background 140ms ease,
+    transform 120ms ease;
+}
+.tt-scene-card:hover {
+  background: #fafafa;
+  border-color: rgba(24, 24, 27, 0.28);
+}
+.tt-scene-card:active {
+  transform: scale(0.98);
+}
+.tt-scene-card.is-picked {
+  background: rgba(24, 24, 27, 0.045);
+  border-color: oklch(0.58 0.13 48);
+}
+.tt-scene-thumb {
+  width: 36px;
+  height: 36px;
+  border-radius: 7px;
+  object-fit: cover;
+  flex: none;
+  display: block;
+  border: 1px solid rgba(24, 24, 27, 0.08);
+}
+.tt-scene-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.tt-scene-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #18181b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tt-scene-meta {
+  font-size: 11px;
+  color: #71717a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 单行拆卡输入工具条 */
+.tt-parse-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+.tt-parse-bar .tt-input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 工具写入 patchMeta 微光聚焦动效 */
+.tt-patch-glow {
+  animation: tt-shimmer 780ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes tt-shimmer {
+  0% {
+    background-color: oklch(0.97 0.035 75 / 0.85);
+    box-shadow: 0 0 0 2px oklch(0.72 0.13 60 / 0.32);
+    border-radius: 8px;
+  }
+  100% {
+    background-color: transparent;
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+/* 列表交错入场与轻印章盖戳动效 */
+.tt-stagger {
+  animation: tt-rise 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 35ms);
+}
+@keyframes tt-rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.tt-stamp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid oklch(0.62 0.13 155 / 0.55);
+  background: oklch(0.975 0.018 155);
+  color: oklch(0.38 0.11 155);
+  white-space: nowrap;
+  animation: tt-stamp 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.tt-stamp-badge.amber {
+  border-color: oklch(0.66 0.13 75 / 0.55);
+  background: oklch(0.978 0.02 75);
+  color: oklch(0.42 0.11 70);
+}
+.tt-stamp-badge.rose {
+  border-color: oklch(0.62 0.14 20 / 0.5);
+  background: oklch(0.975 0.018 20);
+  color: oklch(0.42 0.13 20);
+}
+.tt-stamp-badge.neutral {
+  border-color: rgba(24, 24, 27, 0.16);
+  background: #f4f4f5;
+  color: #3f3f46;
+}
+@keyframes tt-stamp {
+  0% {
+    opacity: 0.35;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* 1px 细线框「轻印章」与中性细框按钮系统（严控高度 <= 32px，严禁实色厚砖块） */
+.tt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  background: #ffffff;
+  border: 1px solid rgba(24, 24, 27, 0.16);
+  color: #18181b;
+  white-space: nowrap;
+  flex: none;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease,
+    transform 100ms ease;
+}
+.tt-btn:hover:not(:disabled) {
+  background: #f4f4f5;
+  border-color: rgba(24, 24, 27, 0.28);
+}
+.tt-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.tt-btn.sm {
+  height: 26px;
+  padding: 0 8px;
+  font-size: 11.5px;
+  border-radius: 6px;
+}
+.tt-btn.ghost {
+  border-color: rgba(24, 24, 27, 0.08);
+  background: rgba(24, 24, 27, 0.035);
+  color: #3f3f46;
+}
+.tt-btn.ghost:hover:not(:disabled) {
+  background: rgba(24, 24, 27, 0.075);
+  color: #18181b;
+}
+.tt-stamp-go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  background: oklch(0.974 0.02 52);
+  border: 1px solid oklch(0.58 0.13 48);
+  color: oklch(0.38 0.11 45);
+  white-space: nowrap;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease,
+    transform 100ms ease;
+}
+.tt-stamp-go:hover:not(:disabled) {
+  background: oklch(0.955 0.03 52);
+}
+.tt-stamp-go:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.tt-stamp-go.emerald {
+  background: oklch(0.975 0.018 155);
+  border-color: oklch(0.56 0.13 155);
+  color: oklch(0.35 0.11 155);
+}
+.tt-stamp-go.emerald:hover:not(:disabled) {
+  background: oklch(0.955 0.028 155);
+}
+.tt-stamp-go.sky {
+  background: oklch(0.976 0.016 235);
+  border-color: oklch(0.56 0.12 235);
+  color: oklch(0.36 0.1 235);
+}
+.tt-stamp-go.rose {
+  background: oklch(0.976 0.016 20);
+  border-color: oklch(0.58 0.13 20);
+  color: oklch(0.38 0.12 20);
+}
+.tt-stamp-go .tt-arr {
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tt-stamp-go:hover:not(:disabled) .tt-arr {
+  transform: translateX(2.5px);
+}
+
+/* 顶部 5 节点横向进度轨 */
+.tt-rail {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  padding: 6px 0 2px;
+}
+.tt-node {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 6px;
+  border-top: 2px solid #e4e4e7;
+  font-size: 11px;
+  color: #71717a;
+}
+.tt-node.done {
+  border-top-color: oklch(0.62 0.14 155);
+  color: #27272a;
+}
+.tt-node.cur {
+  border-top-color: oklch(0.64 0.15 48);
+  color: #18181b;
+  font-weight: 600;
+}
+.tt-node.alert {
+  border-top-color: oklch(0.64 0.15 25);
+  color: oklch(0.42 0.13 25);
+  font-weight: 600;
+}
+
+/* 当前审批视角指示条 */
+.tt-actor-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: #f8f8fa;
+  border-left: 2.5px solid oklch(0.64 0.15 48);
+  font-size: 12px;
+}
+.tt-actor-bar.emerald {
+  border-left-color: oklch(0.62 0.14 155);
+}
+.tt-actor-bar.rose {
+  border-left-color: oklch(0.62 0.15 22);
+}
+
+/* 表单与输入框（高度 <= 32px） */
+.tt-input,
+.tt-select,
+.tt-textarea {
+  width: 100%;
+  border: 1px solid #d4d4d8;
+  border-radius: 7px;
+  background: #ffffff;
+  padding: 0 9px;
+  font-size: 12.5px;
+  color: #18181b;
+  transition: border-color 140ms ease;
+}
+.tt-input,
+.tt-select {
+  height: 32px;
+}
+.tt-textarea {
+  min-height: 54px;
+  padding: 6px 9px;
+  resize: vertical;
+  line-height: 1.5;
+}
+.tt-input:focus,
+.tt-select:focus,
+.tt-textarea:focus {
+  border-color: #18181b;
+}
+.tt-missing {
+  border-color: oklch(0.72 0.14 70);
+  background: oklch(0.99 0.01 75);
+}
+.tt-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.tt-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.tt-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+@container panel (max-width: 520px) {
+  .tt-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tt-grid-3,
+  .tt-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+.tt-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11.5px;
+  color: #52525b;
+}
+
+/* 三项主人授权勾选条 */
+.tt-consents {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 0 2px;
+}
+.tt-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #27272a;
+  cursor: pointer;
+  user-select: none;
+}
+.tt-check input[type='checkbox'] {
+  width: 14px;
+  height: 14px;
+  accent-color: #18181b;
+  cursor: pointer;
+}
+
+/* 3+ 豚豚在线收件箱联排检视器（中性浅灰选中态 + 主色细边） */
+.tt-inbox-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+@container panel (max-width: 500px) {
+  .tt-inbox-strip {
+    grid-template-columns: 1fr;
+  }
+}
+.tt-agent-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 7px;
+  border: 1px solid #e4e4e7;
+  background: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 140ms ease,
+    background 140ms ease;
+}
+.tt-agent-slot.is-selected {
+  background: rgba(24, 24, 27, 0.045);
+  border-color: rgba(24, 24, 27, 0.28);
+  box-shadow: inset 2px 0 oklch(0.58 0.14 48);
+}
+.tt-agent-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+/* rauno-overlays 风格原位单开手风琴（grid-template-rows: 0fr -> 1fr · 260ms cubic-bezier(0.32,0.72,0,1)） */
+.tt-rpc-accordion {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #e4e4e7;
+  border-radius: 8px;
+  background: #ffffff;
+  overflow: hidden;
+}
+.tt-acc-item {
+  border-bottom: 1px solid #ececee;
+}
+.tt-acc-item:last-child {
+  border-bottom: 0;
+}
+.tt-acc-trigger {
+  width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #ffffff;
+  color: #27272a;
+  font-size: 11.5px;
+  border: 0;
+  border-radius: 0;
+  text-align: left;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+.tt-acc-trigger:hover {
+  background: rgba(24, 24, 27, 0.035);
+}
+.tt-acc-trigger[aria-expanded='true'] {
+  background: rgba(24, 24, 27, 0.055);
+  color: #18181b;
+  font-weight: 600;
+}
+.tt-acc-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tt-acc-chev {
+  font-size: 11px;
+  color: #71717a;
+  flex: none;
+  transition: transform 220ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.tt-acc-trigger[aria-expanded='true'] .tt-acc-chev {
+  transform: rotate(180deg);
+}
+.tt-acc-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 260ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.tt-acc-panel.is-open {
+  grid-template-rows: 1fr;
+}
+.tt-acc-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+.tt-acc-inner .tt-code {
+  margin: 0;
+  border: 0;
+  border-top: 1px dashed #e4e4e7;
+  border-radius: 0;
+  background: #fafafa;
+  max-height: 156px;
+}
+
+/* #12 Jubayer V19 粘性「当前公开边界与到期范围」底栏 */
+.tt-v19-sticky {
+  position: sticky;
+  bottom: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  margin-top: auto;
+  border-radius: 8px;
+  border: 1px solid #e4e4e7;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 -4px 16px rgba(24, 24, 27, 0.06);
+  font-size: 11.5px;
+  color: #3f3f46;
+}
+.tt-v19-copy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+/* #14 Jubayer V18 锚定信用公式分子分母验算轻浮层 */
+.tt-v18-anchor {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tt-v18-popover {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 32;
+  width: min(356px, 86vw);
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #e4e4e7;
+  box-shadow: 0 12px 28px rgba(24, 24, 27, 0.11);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 11.5px;
+  color: #27272a;
+  transform-origin: top right;
+  animation: tt-pop-in 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes tt-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.tt-v18-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px dashed #ececee;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+}
+.tt-v18-row:last-child {
+  border-bottom: 0;
+  font-weight: 600;
+  color: #18181b;
+}
+
+/* 协议规范与报文抽屉（单层细框代码区） */
+.tt-drawer {
+  padding: 10px 14px;
+  background: #fafafa;
+  border-bottom: 1px solid #e4e4e7;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: tt-rise 180ms ease-out both;
+}
+.tt-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px solid #e4e4e7;
+  color: #27272a;
+  max-height: 190px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* 简洁分割线数据表（零厚边框） */
+.tt-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+.tt-table th {
+  text-align: left;
+  font-weight: 600;
+  color: #71717a;
+  padding: 6px 8px;
+  border-bottom: 1px solid #e4e4e7;
+  white-space: nowrap;
+}
+.tt-table td {
+  padding: 7px 8px;
+  border-bottom: 1px solid #f1f1f3;
+  color: #27272a;
+  vertical-align: middle;
+}
+.tt-table tr.is-row-active td {
+  background: rgba(24, 24, 27, 0.055);
+  font-weight: 500;
+}
+.tt-table tr.is-clickable {
+  cursor: pointer;
+}
+.tt-table tr.is-clickable:hover td {
+  background: rgba(24, 24, 27, 0.03);
+}
+
+/* 四因子得分拆解微条 */
+.tt-factor-bar {
+  display: flex;
+  height: 6px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #f1f1f3;
+  gap: 1px;
+}
+.tt-seg-dist {
+  background: oklch(0.68 0.14 230);
+}
+.tt-seg-free {
+  background: oklch(0.68 0.14 190);
+}
+.tt-seg-will {
+  background: oklch(0.68 0.15 55);
+}
+.tt-seg-trust {
+  background: oklch(0.68 0.14 155);
+}
+
+/* 双边 1–5 星互评栏 */
+.tt-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.tt-star-btn {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 5px;
+  font-size: 14px;
+  color: #d4d4d8;
+  border: 1px solid transparent;
+}
+.tt-star-btn.lit {
+  color: oklch(0.68 0.16 75);
+}
+.tt-star-btn:hover:not(:disabled) {
+  background: #f4f4f5;
+  border-color: #e4e4e7;
+}
+
+/* 红线规则拦截提示条（D8） */
+.tt-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 11px;
+  border-radius: 7px;
+  background: #fff8f6;
+  border: 1px solid #fed7aa;
+  color: #9a3412;
+  font-size: 12px;
+}
+
+/* D8 轻量非阻断悬浮 Toast（自动淡出，不引起正文重排） */
+.tt-toast {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 40;
+  max-width: min(380px, calc(100% - 28px));
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(24, 24, 27, 0.16);
+  box-shadow: 0 8px 24px rgba(24, 24, 27, 0.1);
+  color: #18181b;
+  font-size: 12px;
+  animation: tt-pop-in 170ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* 杂志风日记预览画框 */
+.tt-diary-frame {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #e4e4e7;
+  background: #fafafa;
+}
+.tt-diary-frame svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* 移动端窄栏底部单手操作贴底保护 */
+@container panel (max-width: 520px) {
+  .tt-sticky-actions {
+    position: sticky;
+    bottom: 0;
+    padding: 10px 0 max(8px, env(safe-area-inset-bottom));
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid #ececee;
+  }
+}
+
+/* 严格遵循 prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .tt-patch-glow,
+  .tt-stagger,
+  .tt-stamp-badge,
+  .tt-drawer,
+  .tt-stamp-go .tt-arr,
+  .tt-tab,
+  .tt-btn,
+  .tt-stamp-go,
+  .tt-acc-panel,
+  .tt-acc-chev,
+  .tt-v18-popover,
+  .tt-toast {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}

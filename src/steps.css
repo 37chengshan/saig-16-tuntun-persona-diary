@@ -1,0 +1,600 @@
+/* 参考 @a1x45h "Steps."：浅灰外框 + 双纯白圆角内卡 + 固定高度防跳 + Blur Fade 切换 + 左到右连线推进 */
+.steps-shell {
+  width: 100%;
+  background: #f5f5f7;
+  border: 1px solid #e6e6ea;
+  border-radius: 16px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: steps-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes steps-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+}
+
+.steps-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 4px;
+}
+.steps-bar-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 8px;
+  color: #18181b;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.steps-bar-btn:hover {
+  background: rgba(24, 24, 27, 0.05);
+}
+.steps-bar-sub {
+  font-size: 11.5px;
+  font-weight: 450;
+  color: #71717a;
+}
+
+.steps-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  background: #ececef;
+  color: #52525b;
+  border: 1px solid transparent;
+  transition:
+    background 200ms ease,
+    color 200ms ease,
+    border-color 200ms ease;
+}
+.steps-pill.is-running {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-color: #bfdbfe;
+}
+.steps-pill.is-done {
+  background: #ecfdf5;
+  color: #15803d;
+  border-color: #bbf7d0;
+}
+.steps-pill.is-error {
+  background: #fef2f2;
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+.steps-pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.steps-pill.is-running .steps-pill-dot {
+  animation: steps-blink 1.2s ease-in-out infinite;
+}
+@keyframes steps-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+.steps-pill-num {
+  display: inline-block;
+  animation: steps-blur-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 白卡 1：横向步骤进度条 */
+.steps-track-card {
+  background: #ffffff;
+  border: 1px solid #e9e9ed;
+  border-radius: 12px;
+  padding: 12px 14px 10px;
+}
+.steps-track {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.steps-node-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-width: 54px;
+  padding: 0;
+  height: auto;
+  border-radius: 8px;
+  background: transparent;
+}
+.steps-node-wrap:hover {
+  background: transparent;
+}
+.steps-node-wrap:active {
+  transform: none;
+}
+.steps-circle {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid #d4d4d8;
+  background: #ffffff;
+  color: #a1a1aa;
+  transition:
+    background 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease;
+}
+.steps-node-wrap.is-running .steps-circle {
+  border-color: #e4e4e7;
+  background: #ffffff;
+  color: #2563eb;
+}
+.steps-node-wrap.is-done .steps-circle {
+  border-color: #bbf7d0;
+  background: #ecfdf5;
+  color: #16a34a;
+}
+.steps-node-wrap.is-error .steps-circle {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #dc2626;
+}
+.steps-node-wrap.is-selected .steps-circle {
+  box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.08);
+}
+
+.steps-arc {
+  position: absolute;
+  inset: -1.5px;
+  width: 24px;
+  height: 24px;
+  animation: steps-spin 0.85s linear infinite;
+}
+@keyframes steps-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.steps-glyph {
+  animation: steps-blur-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.steps-node-label {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #71717a;
+  transition: color 200ms ease;
+  white-space: nowrap;
+}
+.steps-node-wrap.is-running .steps-node-label,
+.steps-node-wrap.is-done .steps-node-label,
+.steps-node-wrap.is-error .steps-node-label {
+  color: #18181b;
+}
+.steps-node-ms {
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  color: #a1a1aa;
+  min-height: 14px;
+  line-height: 14px;
+}
+
+/* 节点间连接线：从左向右染绿推进 */
+.steps-conn {
+  position: relative;
+  flex: 1;
+  height: 1.5px;
+  margin: 11.5px 4px 0;
+  background: #e4e4e7;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.steps-conn i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #16a34a;
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.steps-conn.is-filled i {
+  transform: scaleX(1);
+}
+
+/* 白卡 2：固定高度当前步骤详情卡（Zero Layout Shift） */
+.steps-detail-card {
+  background: #ffffff;
+  border: 1px solid #e9e9ed;
+  border-radius: 12px;
+  padding: 11px 14px;
+  min-height: 98px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+}
+.steps-detail-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  animation: steps-blur-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.steps-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.steps-detail-head b {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #18181b;
+}
+.steps-detail-head span {
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: #71717a;
+}
+
+.steps-logs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.steps-log-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #3f3f46;
+  animation: steps-log-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.steps-log-row.is-ok {
+  color: #18181b;
+  font-weight: 550;
+}
+.steps-log-row.is-err {
+  color: #dc2626;
+  font-weight: 550;
+}
+.steps-log-ic {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: #71717a;
+}
+.steps-log-row.is-ok .steps-log-ic {
+  color: #16a34a;
+}
+.steps-log-row.is-err .steps-log-ic {
+  color: #dc2626;
+}
+
+/* 阶段刚启动、首行日志尚未到达时的迷你骨架占位条 */
+.steps-skel {
+  width: 118px;
+  height: 13px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #f0f0f2 25%, #e4e4e7 50%, #f0f0f2 75%) 0 0 / 220% 100%;
+  animation:
+    steps-shimmer 1.2s linear infinite,
+    steps-blur-in 200ms ease-out both;
+}
+@keyframes steps-shimmer {
+  to {
+    background-position: -220% 0;
+  }
+}
+
+@keyframes steps-blur-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+@keyframes steps-log-in {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+/* 底部动作条（失败原位重试 / 运行中停止） */
+.steps-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 2px 0;
+}
+.steps-foot small {
+  font-size: 11.5px;
+  color: #71717a;
+}
+.steps-cta {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: rgba(24, 24, 27, 0.04);
+  border: 1px solid rgba(24, 24, 27, 0.22);
+  color: #18181b;
+  font-size: 12px;
+  font-weight: 550;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease,
+    transform 120ms ease;
+}
+.steps-cta:hover {
+  background: rgba(24, 24, 27, 0.08);
+  border-color: rgba(24, 24, 27, 0.36);
+}
+.steps-cta:active {
+  transform: scale(0.97);
+}
+
+/* 已完成折叠态：克制的单行药丸，点开可回看完整步骤 */
+.steps-compact {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 10px 0 8px;
+  border-radius: 999px;
+  background: #f5f5f7;
+  border: 1px solid #e6e6ea;
+  font-size: 11.5px;
+  color: #52525b;
+  font-variant-numeric: tabular-nums;
+  align-self: flex-start;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+.steps-compact:hover {
+  background: #ededf0;
+  color: #18181b;
+  border-color: #d4d4d8;
+}
+.steps-compact-ic {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #ecfdf5;
+  color: #16a34a;
+}
+.steps-compact.is-error .steps-compact-ic {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+/* 知识库真检索命中引文芯片（1px 淡琥珀细线框 + 顺滑展开 + 匹配词淡琥珀高亮） */
+.kb-box {
+  background: #ffffff;
+  border: 1px solid #e9e9ed;
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.kb-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: #52525b;
+}
+.kb-head-ic {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  display: grid;
+  place-items: center;
+  background: #fef9ec;
+  border: 1px solid #f2dfa8;
+  color: #9a5b13;
+}
+.kb-head b {
+  font-weight: 600;
+  color: #18181b;
+}
+.kb-head em {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 11px;
+  color: #71717a;
+}
+.kb-chips {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.kb-item {
+  border-radius: 9px;
+  border: 1px solid #eee7d6;
+  background: #fffdf7;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease;
+}
+.kb-item.is-open {
+  border-color: #e6cf98;
+  background: #ffffff;
+}
+.kb-chip {
+  width: 100%;
+  height: auto;
+  min-height: 30px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  justify-content: flex-start;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #27272a;
+  text-align: left;
+  white-space: normal;
+}
+@media (hover: hover) and (pointer: fine) {
+  .kb-chip:hover {
+    background: rgba(180, 120, 20, 0.05);
+  }
+}
+.kb-chip:active:not(:disabled) {
+  transform: scale(0.985);
+}
+.kb-chip-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kb-chip-hits {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 10.5px;
+  font-weight: 550;
+}
+.kb-chip-chev {
+  flex: none;
+  display: grid;
+  color: #a1a1aa;
+  transition: transform 200ms var(--ease);
+}
+.kb-item.is-open .kb-chip-chev {
+  transform: rotate(90deg);
+  color: #92400e;
+}
+.kb-drawer {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 220ms var(--ease),
+    opacity 180ms ease;
+}
+.kb-item.is-open .kb-drawer {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.kb-drawer-in {
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 10px;
+}
+.kb-item.is-open .kb-drawer-in {
+  padding: 2px 10px 10px;
+}
+.kb-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid #f4efe2;
+  font-size: 11px;
+  color: #71717a;
+}
+.kb-src {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kb-id {
+  flex: none;
+  font-size: 10.5px;
+  color: #a1a1aa;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.kb-snippet {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #3f3f46;
+  word-break: break-word;
+}
+.kb-snippet-empty {
+  color: #71717a;
+}
+.kb-hl {
+  background: #fef3c7;
+  color: #78350f;
+  padding: 0 2px;
+  border-radius: 3px;
+  font-weight: 550;
+}
+.kb-terms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 7px;
+}
+.kb-term {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: #faf6eb;
+  border: 1px solid #f0e2bd;
+  color: #854d0e;
+  font-size: 10.5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steps-shell,
+  .steps-pill-num,
+  .steps-glyph,
+  .steps-detail-inner,
+  .steps-log-row,
+  .steps-skel,
+  .steps-arc,
+  .steps-pill-dot {
+    animation: none;
+  }
+  .steps-conn i,
+  .kb-drawer,
+  .kb-chip-chev {
+    transition: none;
+  }
+}
